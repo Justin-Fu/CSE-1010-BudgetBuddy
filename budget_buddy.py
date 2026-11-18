@@ -76,7 +76,7 @@ def main():
     functions_budget.financial_status(balance)
 
 # ----------
-if __name__ == "__main__":
-    main()
+
+main()
 
 # ----------
