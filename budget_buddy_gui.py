@@ -25,7 +25,8 @@ import os
 # --------------------
 
 def calculateBudget():
-    pass
+   messagebox.showinfo("example", "example1") 
+
 
 # Set the window title and window geometry
 root = tk.Tk()
@@ -61,7 +62,7 @@ expense2Entry = tk.Entry(root).pack(pady=5)
 # -----
 
 # Creates the Budget by calling the function calculateBudget()
-tk.Button(root, text="Create Budget", command=calculateBudget()).pack(pady=10)
+tk.Button(root, text="Create Budget", command=lambda: calculateBudget()).pack(pady=10)
 
 # -----
 
