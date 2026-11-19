@@ -32,6 +32,26 @@ import math
 global data
 data = {}
 
+"""
+EXAMPLE JSON:
+
+{
+    name: "user name here",
+    income: 12345.67,
+    expenseGroceryNumber: 2,
+    expenseCarNumber: 2,
+    Grocery: {
+        [milk, 10.55],
+        [apples, 11.20]
+    },
+    Car: {
+        [gas, 15.45],
+        [tires, 49.37]
+    }
+}
+
+"""
+
 # ----------------------------------------
 
 class BudgetBuddyGUI(tk.Tk):
@@ -182,45 +202,66 @@ class InitialBudget(ttk.Frame):
     
     def inputExpenses(self, inputExpenseType, numberCount):
 
-        input_expenses_window = Toplevel(self)
-        input_expenses_window.title(f"Input {inputExpenseType}")
-        input_expenses_window.geometry("1000x800")
+        expenses = []
 
         for x in range(numberCount):
 
+            input_expenses_window = Toplevel(self)
+            input_expenses_window.title(f"Input {inputExpenseType} {x+1:02d}")
+            input_expenses_window.geometry("1000x800")
+
             # Expenses Entry
-            tk.Label(input_expenses_window, text=f"\nExpense {x+1:02d}").pack(pady=5)
-            tk.Label(input_expenses_window, text="Enter an expense in format: \"Type Cost\"").pack(pady=5)
-            input_expenses_window = tk.Entry(input_expenses_window)
-            input_expenses_window.pack(pady=5)
+            tk.Label(input_expenses_window, text=f"\n{inputExpenseType} Expense {x+1:02d}").pack(pady=5)
+            tk.Label(input_expenses_window, text="\nEnter an expense in format: \"Type Cost\"\n").pack(pady=5)
+            
+            # Focuses on the specific entry
+            entry = tk.Entry(input_expenses_window)
+            entry.pack(pady=5)
+            entry.focus_set()
 
-            tk.Button(input_expenses_window, text="Enter", command=lambda: inputSpecificExpense()).pack(pady=10)
+            def inputSpecificExpense(input_expenses_window=input_expenses_window, entry=entry):
+                
+                validInput, errorMessage, userInputType, userInputExpense= functions_budget.validate_split_string(entry.get())
+                
+                if validInput == True:
+                    data.setdefault(inputExpenseType, []).append([userInputType, userInputExpense])
+                    input_expenses_window.destroy()
+                
+                else:
+                    def exitWindow():
+                        error_window.destroy()
 
-            self.wait_window(input_expenses_window,)
+                    error_window = Toplevel(self)
+                    error_window.title("Error Message")
+                    error_window.geometry("1000x300")
 
-        def inputSpecificExpense():
-            pass
+                    tk.Label(error_window, text="\nERROR\n").pack(pady=5)
 
-        
-        
-        #expenseType = Budget(x)
+                    tk.Label(error_window, text=f"{errorMessage}").pack(pady=5)
 
-        #expenseType.add_expenses()
 
-        #expensesTotal.append(expenseType.get_expenses())
+                    tk.Button(error_window, text="Close", command=exitWindow).pack(pady=10)
+                    error_window.bind("<Return>", lambda event: exitWindow())
 
-        #expenseType.get_expense_details()
-        #expenseType.write_to_file()
-        pass
+            tk.Button(input_expenses_window, text=f"Submit {inputExpenseType} Expense {x+1:02d}", command=inputSpecificExpense).pack(pady=10)
+
+            self.wait_window(input_expenses_window)
 
     # ----------
 
     def goNextPage(self):
+
+
+
         self.pack_forget()
         self.nextPage = CalculateBudget(self.master)
         self.nextPage.pack()
 
     # ----------
+
+class InputExpenses(ttk.Frame):
+    pass
+
 
 # ----------------------------------------
 
@@ -229,6 +270,7 @@ class CalculateBudget(ttk.Frame):
     def __init__(self, parent):
         super().__init__(parent)
 
+        tk.Label(self, text=f"{data}").pack(pady=5)
         print(data)
 
 
@@ -238,16 +280,7 @@ class CalculateBudget(ttk.Frame):
         
         """
 
-        with open("expenses_data.txt", "a") as expensesDataFile:
-
-            expensesDataFile.write(f"{self.expenseType}\n")
-
-            for x, y in enumerate(self.expensesData):
-
-                expenseKey = self.get_expense_keys()
-                expensesDataFile.write(f"{expenseKey[x]} : ${self.expensesData[y]:.2f}\n")
-            
-            expensesDataFile.write("\n")
+        pass
 
 # ----------------------------------------
 
