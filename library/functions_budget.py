@@ -4,7 +4,7 @@
 
 # CSE-1010-807
 
-# CSE-1010 BudgetBuddy Part A
+# CSE-1010 BudgetBuddy
 # functions_budget.py
 
 # 2026-11-15
@@ -14,50 +14,38 @@
 # Imports math function to check for NaN or infinity floats
 import math
 
-def getUserInput(inputMessage, inputType):
-    """
-    The purpose of this function is to handle the user input and validate
-    that it is a valid positive float or positive integer,
-    depending on the parameter inputType
+def get_validate_numbers(userInputValue, inputType):
 
-    """
+    try:
+        if inputType == "integer":
+            integerValue = int(userInputValue)
+        else:
+            integerValue = float(userInputValue)
 
-    # Sets a while loop until a valid input is received
-    while True:
-
-    # -----
-        
-        try:
-            
-            # Get either an float or integer value from user input
-            if inputType == "float":
-                userInput = float(input(inputMessage))
+        if not math.isinf(integerValue) and not math.isnan(integerValue):
+            if integerValue > 0:
+                return True, "Valid Input"
             else:
-                userInput = int(input(inputMessage))
-            
-            # Reject any infinity or NaN values for float
-            if not math.isinf(userInput) and not math.isnan(userInput):
-                
-                # Reject any negative or zero inputs
-                if userInput > 0:
-                    
-                    # Returns validated userInput
-                    return userInput
+                return False, f"{inputType} must be positive"
+        else:
+            return False, f"{inputType} cannot be a inf or NaN value"
+    except:
+        return False, f"Invalid {inputType}"
 
-    # -----
-    # Error Handling
+def validate_numbers(incomeEntry, expenseGroceryEntry, expenseCarEntry):
 
-                # Error Message for negative values or zero value
-                else:
-                    print(f"Input a valid positive {inputType}\n")
-            
-            # Error Message for inf or NaN values
-            else:
-                print(f"Input a valid {inputType} - No infinity or NaN values\n")
+    validateIntegersList = [[incomeEntry, "integer"], [expenseGroceryEntry,"float"], [expenseCarEntry, "float"]]
+    
+    errorMessages = []
+    
+    isNumbersValid = True
+    for x in validateIntegersList:
+        validStatus, message = get_validate_numbers(x[0], x[1])
+        errorMessages.append(message)
+        if validStatus == False:
+            isNumbersValid = False
 
-        # Error Message for invalid input, either invalid float or invalid integer
-        except:
-            print(f"Input a valid {inputType}\n")
+    return isNumbersValid, errorMessages
 
 # --------------------
 
