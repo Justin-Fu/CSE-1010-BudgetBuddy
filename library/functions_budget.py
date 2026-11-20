@@ -84,6 +84,7 @@ def validate_numbers(validateList):
 def validate_strings(validateList):
 
     stringErrorMessages = []
+    existingStrings = []
     
     isStringsValid = True
     for x in validateList:
@@ -93,8 +94,14 @@ def validate_strings(validateList):
         if len(userInput) == 0:
             stringErrorMessages.append(f"{x[1]} - String Cannot be Empty")
             isStringsValid = False
+        
+        elif userInput in existingStrings:
+            stringErrorMessages.append(f"{x[1]} - Duplicate String")
+            isStringsValid = False
+
         else:
             stringErrorMessages.append(f"{x[1]} - Valid Input")
+            existingStrings.append(userInput)
             
 
     return isStringsValid, stringErrorMessages
@@ -116,10 +123,10 @@ def validate_split_string(userInput):
         try:
             
             # Gets the user input type string variable and a float value for the user input expense variable
-            userInputExpense = float(userInput[1])
             userInputType = str(userInput[0]).lower()
+            userInputExpense = float(userInput[1])
 
-            # Checks for infinity or Nan values
+            # Checks for infinity or nan values
             if not math.isinf(userInputExpense) and not math.isnan(userInputExpense):
                 
                 # Checks for negative or zero values
