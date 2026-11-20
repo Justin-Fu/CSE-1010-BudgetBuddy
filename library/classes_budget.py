@@ -21,8 +21,6 @@ class Budget:
 
     def __init__(self, expense_type="None"):
         self.expenseType = expense_type
-        #self.expensesList = []
-        #self.typeList = []
         self.expensesData = {}
 
     # --------------------
