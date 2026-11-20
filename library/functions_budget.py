@@ -7,41 +7,73 @@
 # CSE-1010 BudgetBuddy
 # functions_budget.py
 
-# 2026-11-15
-
 # --------------------
 
 # Imports math function to check for NaN or infinity floats
 import math
 
 def get_validate_numbers(userInputValue, inputType):
+    """
+    The purpose of this function is to get each number value,
+        whether it is a integer or float value,
+        and to make sure that the user input is a valid input.
 
+    """
+
+    # Checks if the user input value is a valid integer or float, depending on the inputType
     try:
-        if inputType == "integer":
+        
+        # Input Type is a integer
+        if inputType == "Integer":
             integerValue = int(userInputValue)
-        else:
+        
+        # Input Type is a float
+        elif inputType == "Float":
             integerValue = float(userInputValue)
+        
+        # Error Message if inputType variable is not correct
+        else:
+            return False, f"Invalid {inputType}"
 
+        
+        # Checks for infinity or nan values (applicable for float values)
         if not math.isinf(integerValue) and not math.isnan(integerValue):
+            
+            # Checks for a positive number input
             if integerValue > 0:
                 return True, "Valid Input"
+            
+            # Error Message for negative numbers
             else:
                 return False, f"{inputType} must be positive"
+        
+        # Error Message for infinity and nan values
         else:
             return False, f"{inputType} cannot be a inf or NaN value"
+    
+    # Error Message for invalid integer / float
     except:
         return False, f"Invalid {inputType}"
 
-def validate_numbers(incomeEntry, expenseGroceryEntry, expenseCarEntry):
+# --------------------
 
-    validateIntegersList = [[incomeEntry, "integer"], [expenseGroceryEntry,"float"], [expenseCarEntry, "float"]]
-    
+def validate_numbers(validateList):
+    """
+    The purpose of the function is to go through each value in the parameter validateList,
+        and to make sure the user input is valid,
+        while giving feedback to the user on how to correct the input,
+        if the input is an invalid input.
+
+    """
+
     errorMessages = []
     
     isNumbersValid = True
-    for x in validateIntegersList:
+    for x in validateList:
+
         validStatus, message = get_validate_numbers(x[0], x[1])
-        errorMessages.append(message)
+
+        errorMessages.append(f"{x[2]} - {message}")
         if validStatus == False:
             isNumbersValid = False
 
@@ -49,7 +81,27 @@ def validate_numbers(incomeEntry, expenseGroceryEntry, expenseCarEntry):
 
 # --------------------
 
-def getUserInputSplitString(inputMessage):
+def validate_strings(validateList):
+
+    stringErrorMessages = []
+    
+    isStringsValid = True
+    for x in validateList:
+    
+        userInput = x[0]
+
+        if len(userInput) == 0:
+            stringErrorMessages.append(f"{x[1]} - String Cannot be Empty")
+            isStringsValid = False
+        else:
+            stringErrorMessages.append(f"{x[1]} - Valid Input")
+            
+
+    return isStringsValid, stringErrorMessages
+
+# --------------------
+
+def validate_split_string(userInput):
     """
     The purpose of this function is to handle the user input
     and validate it into a string userInputType
@@ -57,54 +109,57 @@ def getUserInputSplitString(inputMessage):
 
     """
 
-    # Sets a while loop until a valid input is received
-    while True:
+    userInput = userInput.split()
     
-    # -----
+    # Checks if the length of the user input string is exactly 2
+    if len(userInput) == 2:
+        try:
+            
+            # Gets the user input type string variable and a float value for the user input expense variable
+            userInputExpense = float(userInput[1])
+            userInputType = str(userInput[0]).lower()
 
-        # Asks for the User Input and splits it into a float
-        userInput = str(input(inputMessage))
-        userInput = userInput.split()
-        
-        # Checks if the length of the user input string is exactly 2
-        if len(userInput) == 2:
-            try:
+            # Checks for infinity or Nan values
+            if not math.isinf(userInputExpense) and not math.isnan(userInputExpense):
                 
-                # Gets the user input type string variable and a float value for the user input expense variable
-                userInputExpense = float(userInput[1])
-                userInputType = userInput[0]
+                # Checks for negative or zero values
+                if userInputExpense > 0:
 
-                # Checks for infinity or Nan values
-                if not math.isinf(userInputExpense) and not math.isnan(userInputExpense):
-                    
-                    # Checks for negative or zero values
-                    if userInputExpense > 0:
+                    # Returns validated input
+                    # The input type and expense is in a tuple, type is a string, expense is an float
+                    return True, "Valid Input", userInputType, userInputExpense
 
-                        # Returns validated input
-                        # The input type and expense is in a tuple, type is a string, expense is an float
-                        return (userInputType, userInputExpense)
+# -----
+# Error Handling
 
-    # -----
-    # Error Handling
-
-                    # Error Message for negative values or zero value
-                    else:
-                        print("Input a valid positive float input: \"Type Expense\"\n")
-
-                # Error Message for inf or NaN values
+                # Error Message for negative values or zero value
                 else:
-                    print("Input a valid input: \"Type Expense\" - No infinity or NaN values\n")
-        
-            # Error Message in case of ValueError where the second entry of the list is not a valid float
-            except:
-                print("Type in a valid input: \"Type Expense\"")
-                print("Type must be a string and Expense must be an float\n")
-                
+                    return False,"input a valid positive float input for Cost", None, None
 
-        # Error Message in case of the list length does not match exactly 2
-        else:
-            print("Type in a valid input: \"Type Expense\"")
-            print("Type must be a one string and Expense must be one float, seperated by a space\n")
+            # Error Message for inf or NaN values
+            else:
+                return False, "no infinity or NaN values", None, None
+    
+        # Error Message in case of ValueError where the second entry of the list is not a valid float
+        except:
+            return False, "Type must be a string and Cost must be a float", None, None
+            
+
+    # Error Message in case of the list length does not match exactly 2
+    else:
+        return False, "Type must be a one string and Cost must be one float, seperated by a space", None, None
+
+
+
+
+
+def error_message_window():
+
+
+    pass
+
+
+
 
 # --------------------
 
