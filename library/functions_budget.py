@@ -43,6 +43,9 @@ def get_validate_numbers(userInputValue, inputType):
             if integerValue > 0:
                 return True, "Valid Input"
             
+    # -----
+    # Error Handling
+
             # Error Message for negative numbers
             else:
                 return False, f"{inputType} must be positive"
@@ -108,7 +111,7 @@ def validate_strings(validateList):
 
 # --------------------
 
-def validate_split_string(userInput):
+def validate_split_string(userInput, expenseName, data):
     """
     The purpose of this function is to handle the user input
     and validate it into a string userInputType
@@ -123,30 +126,39 @@ def validate_split_string(userInput):
         try:
             
             # Gets the user input type string variable and a float value for the user input expense variable
-            userInputType = str(userInput[0]).lower()
+            userInputType = str(userInput[0]).strip().lower()
             userInputExpense = float(userInput[1])
 
-            # Checks for infinity or nan values
-            if not math.isinf(userInputExpense) and not math.isnan(userInputExpense):
-                
-                # Checks for negative or zero values
-                if userInputExpense > 0:
+            existingStrings = [x[0] for x in data[expenseName]]
 
-                    # Returns validated input
-                    # The input type and expense is in a tuple, type is a string, expense is an float
-                    return True, "Valid Input", userInputType, userInputExpense
+            
+            if userInputType not in existingStrings:
 
-# -----
-# Error Handling
+                # Checks for infinity or nan values
+                if not math.isinf(userInputExpense) and not math.isnan(userInputExpense):
+                    
+                    # Checks for negative or zero values
+                    if userInputExpense > 0:
 
-                # Error Message for negative values or zero value
+                        # Returns validated input
+                        # The input type and expense is in a tuple, type is a string, expense is an float
+                        return True, "Valid Input", userInputType, userInputExpense
+
+    # -----
+    # Error Handling
+
+                        # Error Message for negative values or zero value
+                    else:
+                        return False,"input a valid positive float input for Cost", None, None
+
+                # Error Message for inf or NaN values
                 else:
-                    return False,"input a valid positive float input for Cost", None, None
-
-            # Error Message for inf or NaN values
+                    return False, "no infinity or NaN values", None, None
+            
+            # Error Message for Duplicate Entries
             else:
-                return False, "no infinity or NaN values", None, None
-    
+                return False, "Duplicate Entry", None, None
+
         # Error Message in case of ValueError where the second entry of the list is not a valid float
         except:
             return False, "Type must be a string and Cost must be a float", None, None
@@ -181,14 +193,12 @@ def calc_balance(income, expenses):
 def financial_status(balance):
 
     if balance == 0:
-        print('You are breaking even.')
+        return 'You are breaking even.'
 
     elif balance > 0:
-        print('Great! You are saving money!')
+        return 'Great! You are saving money!'
 
     else:
-        print('**WARNING** You are overspending!')
-
-    print(f'Balance: ${balance:.2f}\n')
+        return '**WARNING** You are overspending!'
 
 # --------------------
