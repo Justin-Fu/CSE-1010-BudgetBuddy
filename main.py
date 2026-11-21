@@ -20,6 +20,9 @@ from library.classes_budget import Budget
 # Imports math
 import math
 
+# Imports json
+import json
+
 # ----------------------------------------
 
 # Stores the global data as a dictionary
@@ -41,10 +44,10 @@ EXAMPLE JSON:
         ["milk": 10.00],
         ["apples": 15.45]
     ],
-    "Car": {
+    "Car": [
         ["gas", 15.45],
         ["tires", 49.37]
-    }
+    ]
 }
 
 
@@ -180,7 +183,7 @@ class InitialPage(tk.Frame):
 
     def goNextPage(self):
         """
-        The purpose of this function is to validate the input.
+        The purpose of this method is to validate the input.
         If the input is invalid, will launch a popup explaining the error details to the user.
         If the input is valid, then will go to the next page, class InitialBudget
 
@@ -372,65 +375,89 @@ class InitialBudget(ttk.Frame):
 
 class GetInputExpenses(ttk.Frame):
     
+    # By default sets expenseNumber and expenseGroupNumber to 0
     def __init__(self, parent, expenseNumber=0, expenseGroupNumber=0):
         super().__init__(parent)
         self.expenseGroupNumber = expenseGroupNumber
         self.expenseNumber = expenseNumber
 
         # ----------
-
+        # Creates temporary list to temporarily store the input label data
         self.userInputExpenseGroupList = []
 
         # ----------
         
+        # Initial Text
         tk.Label(self, text=f"\nHello {data['name']} this is the budgeting assistant!").pack(pady=5)
         tk.Label(self, text=f"\nTotal Income: ${data["income"]:.2f}").pack(pady=5)
 
         # ----------
+        # Instructions to the user on how to properly input a valid input
         
         tk.Label(self, text=f"\n{data['expenseCategoryList'][self.expenseGroupNumber]} Expense {self.expenseNumber+1:02d}").pack(pady=5)
         tk.Label(self, text="\nEnter an expense in format: \"Type Cost\"").pack(pady=5)
         
+        # Add entries to the temporary dictionary
         self.y = tk.Entry(self)
         self.y.pack(pady=5)
         self.userInputExpenseGroupList.append(self.y)
 
         # ----------
+        # Button with message informing the user what is about to become submitted if the button is pressed
         
         tk.Button(self, text=f"Submit {data['expenseCategoryList'][self.expenseGroupNumber]} Expense {self.expenseNumber+1:02d}", command=self.inputExpenses).pack(pady=15)
         
         # ----------
+        # Next Button will only appear after the 1st entry is input and validated
         
         if self.expenseNumber > 0:
+            
+            # ----------
+            # Next Button message will change depending on the next expense category
+
             if self.expenseGroupNumber+1 < len(data["expenseCategoryList"]):
-                nextText = f"Go to next category: {data['expenseCategoryList'][self.expenseGroupNumber+1]}"
+                nextText = f"Go to next category: {data['expenseCategoryList'][self.expenseGroupNumber+1]} (Ignore Current Input)"
                 tk.Button(self, text=nextText, command=self.goNextCategory).pack(pady=15)
 
+            # ----------
+            # Next Button message will show generic next text label if it has reached the end of the expenseCategoryList
+            
             else:
-                nextText = "Next"
+                nextText = "Go to calculate budget (Ignore Current Input)"
                 tk.Button(self, text=nextText, command=self.goNextPage).pack(pady=15)
     
     # ----------
 
     def inputExpenses(self):
+        """
+        The purpose of this method is the get the user inputExpenses,
+        validate the result,
+        append it to the data dictionary,
+        and repeat the same class GetInputExpenses again
 
-        
+        """
+
+        # Gets the expense name category from the expense category list
+        expenseName = data['expenseCategoryList'][self.expenseGroupNumber]
+
+        # Checks for valid input
         text = self.y.get().strip().lower()
-        isValidInput, errorMessage, inputType, inputExpense = functions_budget.validate_split_string(text)
+        isValidInput, errorMessage, inputType, inputExpense = functions_budget.validate_split_string(text, expenseName, data)
 
-        
+        # ----------
+        # If input is valid check
         if isValidInput == True:
             self.pack_forget()
             self.destroy()
-            expenseName = data['expenseCategoryList'][self.expenseGroupNumber]
 
-            
+            # Appends the Type Cost to its category in the data dictionary
             data[expenseName].append([inputType, inputExpense])
             
             # Testing Purposes - Dictionary data
             print(data)
             
-            
+            # ----------
+            # Repeats same page again with expenseNumber increased by 1
             
             self.nextPage = GetInputExpenses(self.master, self.expenseNumber+1, self.expenseGroupNumber)
             self.nextPage.pack()
@@ -469,20 +496,36 @@ class GetInputExpenses(ttk.Frame):
     # ----------   
         
     def goNextCategory(self):
+        """
+        The purpose of this method is to move on the
+            next category when the button can be utilized
+            for going to the next pattern is pressed.
 
+        """
+
+        # Removes current page
         self.pack_forget()
         self.destroy()
 
+        # Repeats the same class, except increased expense group number and reset expense number to 0
         self.nextPage = GetInputExpenses(self.master, 0, self.expenseGroupNumber+1)
         self.nextPage.pack()
 
     # ----------
 
     def goNextPage(self):
+        """
+        The purpose of this method is to move on the
+            next page when the button can be utilized
+            for going to the next page after all the categories have entries
 
+        """
+
+        # Removes current page
         self.pack_forget()
         self.destroy()
 
+        # Setup next page
         self.nextPage = CalculateBudget(self.master)
         self.nextPage.pack()
 
@@ -495,16 +538,58 @@ class CalculateBudget(ttk.Frame):
     def __init__(self, parent):
         super().__init__(parent)
 
-        tk.Label(self, text="Hello World!").pack(pady=5)
+        # Initial Text
+        tk.Label(self, text=f"\nHello {data['name']} this is the budgeting assistant!").pack(pady=5)
+        tk.Label(self, text=f"\nTotal Income: ${data["income"]:.2f}").pack(pady=5)
+
+
+        totalExpenses, balanceCalculated, balanceMessage = self.calculateBudget()
+
+        tk.Label(self, text=f"Total Expenses: ${totalExpenses:.2f}").pack(pady=5)
+        tk.Label(self, text=f"Total Balance: ${balanceCalculated:.2f}").pack(pady=5)
+        tk.Label(self, text=f"{balanceMessage}").pack(pady=5)
+        
+        #print(totalExpenses)
+        #print(balanceCalculated)
+        #print(balanceMessage)
+
+        tk.Label(self, text=f"\n").pack(pady=5)
+        tk.Button(self, text="Save as json file", command=self.write_to_file_json).pack(pady=10)
+        tk.Button(self, text="Save as txt file", command=self.write_to_file_txt).pack(pady=10)
         print(data)
 
+    def calculateBudget(self):
+
+        totalExpenses = sum([y[1] for x in data["expenseCategoryList"] for y in data[x]])
+
+        balanceCalculated = functions_budget.calc_balance(data["income"], totalExpenses)
+
+        balanceMessage = functions_budget.financial_status(balanceCalculated)
+
+        return totalExpenses, balanceCalculated, balanceMessage
 
 
-    def write_to_file(self):
+
+    def write_to_file_json(self):
+        """
+        The purpose of this method is to print out
+            the expenses data onto a file in json format
+        
+        """
+
+        with open("output_file.json", "w") as outputFile:
+            json.dump(data, outputFile, indent=4)
+
+        pass
+
+    def write_to_file_txt(self):
         """
         The purpose of this method is to print out the expenses data onto a file
         
         """
+
+        with open("output_file.txt", "w") as outputFile:
+            pass
 
         pass
 
