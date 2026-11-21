@@ -1,5 +1,9 @@
 library/__pycache__/
 release.sh
+input_file.txt
+output_file.txt
+input_file.json
+output_file.json
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
