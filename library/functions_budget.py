@@ -129,7 +129,7 @@ def validate_split_string(userInput, expenseName, data):
             userInputType = str(userInput[0]).strip().lower()
             userInputExpense = float(userInput[1])
 
-            # Check for duplicate entries
+            # Checks for duplicate entries
             if userInputType not in data[expenseName]:
 
                 # Checks for infinity or nan values
