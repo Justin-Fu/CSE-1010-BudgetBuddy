@@ -389,7 +389,7 @@ class GetInputExpenses(ttk.Frame):
         
         # Initial Text
         tk.Label(self, text=f"\nHello {data['name']} this is the budgeting assistant!").pack(pady=5)
-        tk.Label(self, text=f"\nTotal Income: ${data["income"]:.2f}").pack(pady=5)
+        tk.Label(self, text=f"\nTotal Income: ${data['income']:.2f}").pack(pady=5)
 
         # ----------
         # Instructions to the user on how to properly input a valid input
