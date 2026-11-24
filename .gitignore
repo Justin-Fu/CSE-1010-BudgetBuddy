@@ -1,5 +1,6 @@
 library/__pycache__/
 release.sh
+expenses_data.txt
 input_file.txt
 output_file.txt
 input_file.json
