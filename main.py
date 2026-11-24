@@ -25,11 +25,6 @@ import json
 
 # ----------------------------------------
 
-# Stores the global data as a dictionary
-global data
-data = {}
-
-
 # Example valid JSON string that this project accepts
 """
 
@@ -40,14 +35,14 @@ EXAMPLE JSON:
     "income": 12345.67,
     "expenseCategoryNumber": 2,
     "expenseCategoryList": ["Grocery", "Car"],
-    "Grocery": [
-        ["milk": 10.00],
-        ["apples": 15.45]
-    ],
-    "Car": [
-        ["gas", 15.45],
-        ["tires", 49.37]
-    ]
+    "Grocery": {
+        "milk": 10.00,
+        "apples": 15.45
+    },
+    "Car": {
+        "gas": 99.99,
+        "tires": 49.37
+    }
 }
 
 
@@ -58,7 +53,7 @@ milk : $10.00
 apples : $15.45
 
 Car
-gas : $15.45
+gas : $99.99
 tires : $49.37
 
 
@@ -86,7 +81,7 @@ class BudgetBuddyGUI(tk.Tk):
         tk.Label(self.initialPage, text="Budget Buddy GUI Project").pack(pady=20)
 
         # Title Authors
-        tk.Label(self.initialPage, text="Justin Fu, Dylan Butler, Claire Liao").pack(pady=20)
+        tk.Label(self.initialPage, text="By: Justin Fu").pack(pady=20)
         
         # Start Button - when user does not want to load from an existing json file
         tk.Button(self.initialPage, text="Start", command=self.goNextPage).pack(pady=20)
@@ -110,6 +105,10 @@ class BudgetBuddyGUI(tk.Tk):
         self.initialPage.pack_forget()
         self.initialPage.destroy()
 
+        # Set empty global dictionary data
+        global data
+        data = {}
+
         # Setup next page
         self.nextPage = InitialPage(self)
         self.nextPage.pack()
@@ -119,16 +118,17 @@ class BudgetBuddyGUI(tk.Tk):
     # Testing Purposes
     def testSkipPage(self):
 
-        testdata = {
+        # Set test global dictionary data (used for testing purposes to save time)
+        global data, testData
+        testData = {
             "name": "user name here",
             "income": 12345.67,
             "expenseCategoryNumber": 2,
             "expenseCategoryList": ["Grocery", "Car"],
-            "Grocery": [],
-            "Car": []
+            "Grocery": {"milk": 10.00, "apples": 15.45},
+            "Car": {"gas": 99.99, "tires": 49.37}
         }
-        global data
-        data = testdata
+        data = testData
 
         
         # Removes current page
@@ -136,7 +136,7 @@ class BudgetBuddyGUI(tk.Tk):
         self.initialPage.destroy()
 
         # Setup next page
-        self.nextPage = GetInputExpenses(self)
+        self.nextPage = CalculateBudget(self)
         self.nextPage.pack()
 
 
@@ -323,9 +323,9 @@ class InitialBudget(ttk.Frame):
             data["expenseCategoryList"] = self.expenseCategoryListName
             
             # Creates a new dictionary entry for each expense category
-            # Example: "Grocery": [], "Car": []
+            # Example: "Grocery": {} "Car": {}
             for x in self.expenseCategoryListName:
-                data[x] = []
+                data[x] = {}
             
             # Testing Purposes - Dictionary data
             # print(data)
@@ -450,11 +450,11 @@ class GetInputExpenses(ttk.Frame):
             self.pack_forget()
             self.destroy()
 
-            # Appends the Type Cost to its category in the data dictionary
-            data[expenseName].append([inputType, inputExpense])
+            # Add the dictionary key/value the Type Cost to its category in the data nested dictionary
+            data[expenseName][inputType] = inputExpense
             
             # Testing Purposes - Dictionary data
-            print(data)
+            # print(data)
             
             # ----------
             # Repeats same page again with expenseNumber increased by 1
@@ -540,8 +540,7 @@ class CalculateBudget(ttk.Frame):
 
         # Initial Text
         tk.Label(self, text=f"\nHello {data['name']} this is the budgeting assistant!").pack(pady=5)
-        tk.Label(self, text=f"\nTotal Income: ${data["income"]:.2f}").pack(pady=5)
-
+        tk.Label(self, text=f"\nTotal Income: ${data['income']:.2f}").pack(pady=5)
 
         totalExpenses, balanceCalculated, balanceMessage = self.calculateBudget()
 
@@ -549,18 +548,24 @@ class CalculateBudget(ttk.Frame):
         tk.Label(self, text=f"Total Balance: ${balanceCalculated:.2f}").pack(pady=5)
         tk.Label(self, text=f"{balanceMessage}").pack(pady=5)
         
+        # Testing Purposes: prints totalExpenses, balanceCalculated, and balanceMessage
         #print(totalExpenses)
         #print(balanceCalculated)
         #print(balanceMessage)
 
+        # Buttons to save as json file or txt file
         tk.Label(self, text=f"\n").pack(pady=5)
         tk.Button(self, text="Save as json file", command=self.write_to_file_json).pack(pady=10)
         tk.Button(self, text="Save as txt file", command=self.write_to_file_txt).pack(pady=10)
-        print(data)
+        
+        # Testing Purposes: prints the dictionary data
+        # print(data)
 
+    # ----------
+    
     def calculateBudget(self):
 
-        totalExpenses = sum([y[1] for x in data["expenseCategoryList"] for y in data[x]])
+        totalExpenses = sum([data[x][y] for x in data["expenseCategoryList"] for y in data[x]])
 
         balanceCalculated = functions_budget.calc_balance(data["income"], totalExpenses)
 
@@ -568,7 +573,7 @@ class CalculateBudget(ttk.Frame):
 
         return totalExpenses, balanceCalculated, balanceMessage
 
-
+    # ----------
 
     def write_to_file_json(self):
         """
@@ -577,21 +582,38 @@ class CalculateBudget(ttk.Frame):
         
         """
 
+        # Creates and overwrites a new file: output_file.json
         with open("output_file.json", "w") as outputFile:
+            
+            # Creats the json data
             json.dump(data, outputFile, indent=4)
 
-        pass
+    # ----------
 
     def write_to_file_txt(self):
         """
-        The purpose of this method is to print out the expenses data onto a file
+        The purpose of this method is to print out
+            the expenses data onto a file in plaintext format
         
         """
 
+        # Creates and overwrites a new file: output_file.txt
         with open("output_file.txt", "w") as outputFile:
-            pass
 
-        pass
+            # Uses the data dictionary expenseCategoryList as reference for dictionary value entries
+            for x in data["expenseCategoryList"]:
+                
+                # Category Title
+                outputFile.write(f"{x}\n")
+                
+                # Gets each values in the nested dictionary for each expense category
+                for y in data[x]:
+
+                    # Prints the data in format: "type : $cost"
+                    outputFile.write(f"{y} : ${data[x][y]:.2f}\n")
+                
+                # Outputs a newline to seperate each category
+                outputFile.write("\n")
 
 # ----------------------------------------
 
