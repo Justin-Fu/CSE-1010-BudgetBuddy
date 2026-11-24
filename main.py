@@ -209,7 +209,6 @@ class InitialPage(tk.Frame):
 
             # ---------- 
             # Removes current page / Setup next page
-            self.pack_forget()
             self.destroy()
             self.nextPage = InitialBudget(self.master)
             self.nextPage.pack()
@@ -220,34 +219,7 @@ class InitialPage(tk.Frame):
         # Error Message Window Popup detailing the User Input Errors
         else:
 
-            # ----------    
-            # Creats the Error Window
-
-            error_window = Toplevel(self)
-            error_window.title("Error Message")
-            error_window.geometry("1000x500")
-
-            # ----------
-            # Error Window Text
-            
-            tk.Label(error_window, text="\nERROR").pack(pady=5)
-            tk.Label(error_window, text="Error Messages:").pack(pady=5)
-            
-            # ----------
-            # Outputs all Feedback Messages
-
-            totalErrorMessages = stringErrorMessages + errorMessages
-            for x in totalErrorMessages:
-                tk.Label(error_window, text = x).pack(pady=5)
-
-            # ----------
-            # Close Window Button
-
-            tk.Label(error_window, text=f"\n").pack(pady=5)
-            tk.Button(error_window, text="Close", command=lambda: error_window.destroy()).pack(pady=10)
-            
-            # Enter/Return Keybind also works to close the window
-            error_window.bind("<Return>", lambda event: error_window.destroy())
+            functions_budget.error_message_window(self, stringErrorMessages + errorMessages)
 
         # ----------
 
@@ -332,8 +304,6 @@ class InitialBudget(ttk.Frame):
 
             # ----------
             # Removes current page / Setup next page
-
-            self.pack_forget()
             self.destroy()
             self.nextPage = GetInputExpenses(self.master)
             self.nextPage.pack()
@@ -342,33 +312,7 @@ class InitialBudget(ttk.Frame):
         # Error Message Window Popup detailing the User Input Errors
         else:
 
-            # ----------    
-            # Creats the Error Window
-
-            error_window = Toplevel(self)
-            error_window.title("Error Message")
-            error_window.geometry("1000x500")
-
-            # ----------
-            # Error Window Text
-            
-            tk.Label(error_window, text="\nERROR").pack(pady=5)
-            tk.Label(error_window, text="Error Messages:").pack(pady=5)
-            
-            # ----------
-            # Outputs all Feedback Messages
-
-            for x in stringErrorMessages:
-                tk.Label(error_window, text = x).pack(pady=5)
-
-            # ----------
-            # Close Window Button
-
-            tk.Label(error_window, text=f"\n").pack(pady=5)
-            tk.Button(error_window, text="Close", command=lambda: error_window.destroy()).pack(pady=10)
-            
-            # Enter/Return Keybind also works to close the window
-            error_window.bind("<Return>", lambda event: error_window.destroy())
+            functions_budget.error_message_window(self, stringErrorMessages)
 
         # ----------
 
@@ -447,9 +391,7 @@ class GetInputExpenses(ttk.Frame):
         # ----------
         # If input is valid check
         if isValidInput == True:
-            self.pack_forget()
-            self.destroy()
-
+            
             # Add the dictionary key/value the Type Cost to its category in the data nested dictionary
             data[expenseName][inputType] = inputExpense
             
@@ -459,6 +401,7 @@ class GetInputExpenses(ttk.Frame):
             # ----------
             # Repeats same page again with expenseNumber increased by 1
             
+            self.destroy()
             self.nextPage = GetInputExpenses(self.master, self.expenseNumber+1, self.expenseGroupNumber)
             self.nextPage.pack()
 
@@ -466,32 +409,7 @@ class GetInputExpenses(ttk.Frame):
         # Error Message Window Popup detailing the User Input Errors
         else:
 
-            # ----------    
-            # Creats the Error Window
-
-            error_window = Toplevel(self)
-            error_window.title("Error Message")
-            error_window.geometry("1000x500")
-
-            # ----------
-            # Error Window Text
-            
-            tk.Label(error_window, text="\nERROR").pack(pady=5)
-            tk.Label(error_window, text="Error Messages:").pack(pady=5)
-            
-            # ----------
-            # Outputs all Feedback Messages
-
-            tk.Label(error_window, text = f"{errorMessage}").pack(pady=5)
-
-            # ----------
-            # Close Window Button
-
-            tk.Label(error_window, text=f"\n").pack(pady=5)
-            tk.Button(error_window, text="Close", command=lambda: error_window.destroy()).pack(pady=10)
-            
-            # Enter/Return Keybind also works to close the window
-            error_window.bind("<Return>", lambda event: error_window.destroy())
+            functions_budget.error_message_window(self, errorMessage)
 
     # ----------   
         
@@ -504,7 +422,6 @@ class GetInputExpenses(ttk.Frame):
         """
 
         # Removes current page
-        self.pack_forget()
         self.destroy()
 
         # Repeats the same class, except increased expense group number and reset expense number to 0
@@ -522,7 +439,6 @@ class GetInputExpenses(ttk.Frame):
         """
 
         # Removes current page
-        self.pack_forget()
         self.destroy()
 
         # Setup next page

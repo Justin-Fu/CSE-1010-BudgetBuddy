@@ -12,6 +12,10 @@
 # Imports math function to check for NaN or infinity floats
 import math
 
+# Imports Tkinter
+import tkinter as tk
+from tkinter import messagebox, Toplevel, ttk
+
 def get_validate_numbers(userInputValue, inputType):
     """
     The purpose of this function is to get each number value,
@@ -130,32 +134,35 @@ def validate_split_string(userInput, expenseName, data):
             userInputExpense = float(userInput[1])
 
             # Checks for duplicate entries
-            if userInputType not in data[expenseName]:
+            if userInputType in data[expenseName]:
 
-                # Checks for infinity or nan values
-                if not math.isinf(userInputExpense) and not math.isnan(userInputExpense):
-                    
-                    # Checks for negative or zero values
-                    if userInputExpense > 0:
+                duplicateOverwrite = messagebox.askyesno(title="Notice", message="Entry already exists:\nOverwrite existing entry?") 
 
-                        # Returns validated input
-                        # The input type and expense is in a tuple, type is a string, expense is an float
-                        return True, "Valid Input", userInputType, userInputExpense
+                if duplicateOverwrite == False:
+                    # Error Message for Duplicate Entries
+                    return False, "Duplicate Entry", None, None
 
-    # -----
-    # Error Handling
 
-                        # Error Message for negative values or zero value
-                    else:
-                        return False,"input a valid positive float input for Cost", None, None
+            # Checks for infinity or nan values
+            if not math.isinf(userInputExpense) and not math.isnan(userInputExpense):
+                
+                # Checks for negative or zero values
+                if userInputExpense > 0:
 
-                # Error Message for inf or NaN values
+                    # Returns validated input
+                    # The input type and expense is in a tuple, type is a string, expense is an float
+                    return True, "Valid Input", userInputType, userInputExpense
+
+        # -----
+        # Error Handling
+
+                    # Error Message for negative values or zero value
                 else:
-                    return False, "no infinity or NaN values", None, None
-            
-            # Error Message for Duplicate Entries
+                    return False,"input a valid positive float input for Cost", None, None
+
+            # Error Message for inf or NaN values
             else:
-                return False, "Duplicate Entry", None, None
+                return False, "no infinity or NaN values", None, None   
 
         # Error Message in case of ValueError where the second entry of the list is not a valid float
         except:
@@ -170,7 +177,34 @@ def validate_split_string(userInput, expenseName, data):
 
 
 
-def error_message_window():
+def error_message_window(self, totalErrorMessages):
+
+    # ----------    
+    # Creates the Error Window
+
+    error_window = Toplevel(self)
+    error_window.title("Error Message")
+    error_window.geometry("1000x500")
+
+    # ----------
+    # Error Window Text
+    
+    tk.Label(error_window, text="\nERROR").pack(pady=5)
+    tk.Label(error_window, text="Error Messages:").pack(pady=5)
+    
+    # ----------
+    # Outputs all Feedback Messages
+    for x in totalErrorMessages:
+        tk.Label(error_window, text = x).pack(pady=5)
+
+    # ----------
+    # Close Window Button
+
+    tk.Label(error_window, text=f"\n").pack(pady=5)
+    tk.Button(error_window, text="Close", command=lambda: error_window.destroy()).pack(pady=10)
+    
+    # Enter/Return Keybind also works to close the window
+    error_window.bind("<Return>", lambda event: error_window.destroy())
 
 
     pass
