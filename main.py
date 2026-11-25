@@ -11,17 +11,17 @@
 
 # Imports Tkinter
 import tkinter as tk
-from tkinter import messagebox, Toplevel, ttk
+from tkinter import messagebox, Toplevel, ttk, filedialog
 
-# Imports classes_10.py and functions_10.py
+# Imports functions_budget.py
 from library import functions_budget
-from library.classes_budget import Budget
 
-# Imports math
-import math
+# Imports math and os
+import math, os
 
-# Imports json
-import json
+# Import json
+import json, jsonschema
+from jsonschema import validate
 
 # ----------------------------------------
 
@@ -84,14 +84,13 @@ class BudgetBuddyGUI(tk.Tk):
         tk.Label(self.initialPage, text="By: Justin Fu").pack(pady=20)
         
         # Start Button - when user does not want to load from an existing json file
-        tk.Button(self.initialPage, text="Start", command=self.goNextPage).pack(pady=20)
-        
+        tk.Button(self.initialPage, text="Start New File", command=self.goNextPage).pack(pady=20)
         
         # Load Button - when user wants to load from an existing json file
-        #tk.Button(self.initialPage, text="Load from JSON File", command=self.goNextPage).pack(pady=20)
+        tk.Button(self.initialPage, text="Import a Json File", command=self.goLoadFile).pack(pady=20)
         
         # Testing Purposes - Skip to a specific page when testing running file
-        tk.Button(self.initialPage, text="Skip", command=self.testSkipPage).pack(pady=20)
+        tk.Button(self.initialPage, text="Skip - Testing Purposes", command=self.testSkipPage).pack(pady=20)
         
         # Load Initial Page
         self.initialPage.pack()
@@ -102,7 +101,6 @@ class BudgetBuddyGUI(tk.Tk):
     def goNextPage(self):
 
         # Removes current page
-        self.initialPage.pack_forget()
         self.initialPage.destroy()
 
         # Set empty global dictionary data
@@ -113,6 +111,22 @@ class BudgetBuddyGUI(tk.Tk):
         self.nextPage = InitialPage(self)
         self.nextPage.pack()
 
+    # --------------------
+
+    # Go to the load json file page
+    def goLoadFile(self):
+
+        global data
+        isValidFile, data = functions_budget.validate_json_file(self.initialPage)
+
+        if isValidFile == True:
+            # Removes current page
+            self.initialPage.destroy()
+
+            # Setup next page
+            self.nextPage = CalculateBudget(self)
+            self.nextPage.pack()
+    
     # --------------------
     
     # Testing Purposes
@@ -132,7 +146,6 @@ class BudgetBuddyGUI(tk.Tk):
 
         
         # Removes current page
-        self.initialPage.pack_forget()
         self.initialPage.destroy()
 
         # Setup next page

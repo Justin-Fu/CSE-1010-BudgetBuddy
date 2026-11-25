@@ -9,12 +9,18 @@
 
 # --------------------
 
-# Imports math function to check for NaN or infinity floats
-import math
-
 # Imports Tkinter
 import tkinter as tk
-from tkinter import messagebox, Toplevel, ttk
+from tkinter import messagebox, Toplevel, ttk, filedialog
+
+# Imports math and os
+import math, os
+
+# Import json
+import json, jsonschema
+from jsonschema import validate
+
+# --------------------
 
 def get_validate_numbers(userInputValue, inputType):
     """
@@ -173,9 +179,108 @@ def validate_split_string(userInput, expenseName, data):
     else:
         return False, "Type must be a one string and Cost must be one float, seperated by a space", None, None
 
+# --------------------
 
+def validate_json_file(self):
+    """
+    The purpose of this file is to get the json file from the user, and validate that the file exists, and the json syntax is valid
+        Using jsonschema, the json file is also checked to match the intended format of the json file
 
+    EXAMPLE JSON:
 
+    {
+        "name": "user name here",
+        "income": 12345.67,
+        "expenseCategoryNumber": 2,
+        "expenseCategoryList": ["Grocery", "Car"],
+        "Grocery": {
+            "milk": 10.00,
+            "apples": 15.45
+        },
+        "Car": {
+            "gas": 99.99,
+            "tires": 49.37
+        }
+    }
+    
+    """
+
+    # ----------
+    # JSON Schema to validate the file
+    schema = {
+        "type": "object",
+        "properties": {
+            "name": {"type": "string"},
+            "income": {"type": "number", "minimum": 0},
+            "expenseCategoryNumber": {"type": "number", "minimum": 0},
+            "expenseCategoryList": {
+                "type": "array",
+                "items": {"type": "string"},
+                "uniqueItems": True
+            }
+        },
+        "required": ["name", "income", "expenseCategoryNumber", "expenseCategoryList"],
+        "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+                "type": "number", "minimum": 0
+            }
+        }
+    }
+
+    # ----------
+    # try block to validate the imported file
+    try:
+
+        # Uses the os file dialog to open a file, default directory is the current directory where file is run
+        fileName = filedialog.askopenfilename(initialdir = os.getcwd(), title = "Select a JSON File", filetypes = (("JSON file","*.json*"), ("All Files", ".*")))
+        
+        # Testing Purposes
+        # fileName = "a_json_file.json"
+        # fileName = "output_file.json"
+
+        # ----------
+        # Opens the file in read mode
+        with open(fileName, "r") as f:
+            
+            # Read the json file and set it to a variable data
+            data = json.loads(f.read())
+
+            # JSON Schema validate to match the valid schema
+            validate(instance=data, schema=schema)
+
+            # Valid JSON is returned as python dictionary, variable: data
+            return True, data
+
+    # ----------
+    # Error Message Window for no file selected
+    except TypeError:
+        errorMessage = ["No File was selected"]
+        error_message_window(self, errorMessage)
+        return False, ""
+
+    # ----------
+    # Error Message Window for a file not found
+    except FileNotFoundError:
+        errorMessage = [f"File: {fileName} cannot be found"]
+        error_message_window(self, errorMessage)
+        return False, ""
+    
+    # ----------
+    # Error Message Window for invalid json syntax
+    except json.JSONDecodeError as e:
+        errorMessage = [f"JSON Syntax error:\n{e.msg} (line {e.lineno}, column {e.colno})"]
+        error_message_window(self, errorMessage)
+        return False, ""
+
+    # ----------
+    # Error Message Window for invalid json schema
+    except jsonschema.exceptions.ValidationError as e:
+        errorMessage = [f"JSON Schema error:\n{e.message}"]
+        error_message_window(self, errorMessage)
+        return False, ""
+
+# --------------------
 
 def error_message_window(self, totalErrorMessages):
 
@@ -205,12 +310,6 @@ def error_message_window(self, totalErrorMessages):
     
     # Enter/Return Keybind also works to close the window
     error_window.bind("<Return>", lambda event: error_window.destroy())
-
-
-    pass
-
-
-
 
 # --------------------
 
