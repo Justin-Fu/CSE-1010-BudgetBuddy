@@ -5,6 +5,7 @@ input_file.txt
 output_file.txt
 input_file.json
 output_file.json
+data/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
