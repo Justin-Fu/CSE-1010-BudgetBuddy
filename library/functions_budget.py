@@ -208,24 +208,51 @@ def validate_json_file(self):
     # ----------
     # JSON Schema to validate the file
     schema = {
+        # Requires objects and a minimum of 5 properties
         "type": "object",
+        "minProperties": 5,
+        
+        # Required Properties (4)
+        "required": ["name", "income", "expenseCategoryNumber", "expenseCategoryList"],
         "properties": {
             "name": {"type": "string"},
-            "income": {"type": "number", "minimum": 0},
-            "expenseCategoryNumber": {"type": "number", "minimum": 0},
+            "income": {"type": "number", "exclusiveMinimum": 0},
+            "expenseCategoryNumber": {"type": "integer", "minimum": 1},
+            
             "expenseCategoryList": {
+                
+                # Requires an array (python list)
                 "type": "array",
-                "items": {"type": "string"},
+                
+                # Regex to match lower()
+                "items": {"type": "string", "pattern": "^[A-Z][a-z]+$"},
+
+                # each item in the list must be unique
                 "uniqueItems": True
             }
         },
-        "required": ["name", "income", "expenseCategoryNumber", "expenseCategoryList"],
-        "additionalProperties": {
-            "type": "object",
-            "additionalProperties": {
-                "type": "number", "minimum": 0
+        
+        # Extra Properties - minimum of one expense group category required
+        "patternProperties": {
+
+            # Regex to match capitalize()
+            "^[A-Z][a-z]+$": {
+                "type": "object",
+                # minimum of one property
+                "minProperties": 1,
+
+                # Property names must be lowercase
+                "propertyNames": {"pattern": "^[a-z]+$"},
+
+                # Property prices must be greater than zero
+                "additionalProperties": {
+                    "type": "number", "exclusiveMinimum": 0
+                }
             }
-        }
+        },
+        
+        # No additional properties that do not match the regex formats
+        "additionalProperties": False
     }
 
     # ----------
@@ -242,14 +269,47 @@ def validate_json_file(self):
         # ----------
         # Opens the file in read mode
         with open(fileName, "r") as f:
+
+            # ----------
+            # Checks for duplicate keys in the json file
+
+            def checkDuplicateKeys(pairs):
+                
+                data = {}
+                # Gets key and value in pairs from json file
+                for key, value in pairs:
+                    
+                    # Checks for duplicate keys
+                    if key in data:
+                        errorMessage = f"Duplicate key: {key}"
+                        raise ValueError(errorMessage)
+
+                    # Adds the key and value to data if there is no duplicate key
+                    data[key] = value
+
+                return data
             
-            # Read the json file and set it to a variable data
-            data = json.loads(f.read())
+            # ----------
+            
+            # Read the json file and set it to a variable data, and checks for duplicate keys
+            data = json.loads(f.read(), object_pairs_hook=checkDuplicateKeys)
 
             # JSON Schema validate to match the valid schema
             validate(instance=data, schema=schema)
 
+            # ----------
+            # Check for non-matching expense category number and length of expense category list
+
+            if data["expenseCategoryNumber"] != len(data["expenseCategoryList"]):
+                
+                # Raises a ValueError if the numbers do not match
+                sampleList = [x for x in data["expenseCategoryList"]]
+                errorMessage = f"Required: expenseCategoryNumber == len(expenseCategoryList):\n({data['expenseCategoryNumber']}) != ({len(data['expenseCategoryList'])})\nexpenseCategoryList: {sampleList}"
+                raise ValueError(errorMessage)
+
+            # ----------
             # Valid JSON is returned as python dictionary, variable: data
+
             return True, data
 
     # ----------
@@ -278,6 +338,12 @@ def validate_json_file(self):
     except jsonschema.exceptions.ValidationError as e:
         errorMessage = [f"JSON Schema error:\n{e.message}"]
         error_message_window(self, errorMessage)
+        return False, ""
+    
+    # ----------
+    # Error Message Window for ValueError
+    except ValueError as e:
+        error_message_window(self, [e])
         return False, ""
 
 # --------------------
