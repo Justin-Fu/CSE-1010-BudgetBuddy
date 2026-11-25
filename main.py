@@ -113,7 +113,7 @@ class BudgetBuddyGUI(tk.Tk):
 
     # --------------------
 
-    # Go to the load json file page
+    # Get and verify JSON File input
     def goLoadFile(self):
 
         global data
@@ -486,6 +486,9 @@ class CalculateBudget(ttk.Frame):
         tk.Label(self, text=f"\n").pack(pady=5)
         tk.Button(self, text="Save as json file", command=self.write_to_file_json).pack(pady=10)
         tk.Button(self, text="Save as txt file", command=self.write_to_file_txt).pack(pady=10)
+
+        # Load Button - when user wants to load from an existing json file
+        tk.Button(self, text="Import a new Json File (Overwrites existing data)", command=self.goLoadFile).pack(pady=20)
         
         # Testing Purposes: prints the dictionary data
         # print(data)
@@ -543,6 +546,22 @@ class CalculateBudget(ttk.Frame):
                 
                 # Outputs a newline to seperate each category
                 outputFile.write("\n")
+
+    # --------------------
+
+    # Get and verify JSON File input
+    def goLoadFile(self):
+
+        global data
+        isValidFile, data = functions_budget.validate_json_file(self)
+
+        if isValidFile == True:
+            # Removes current page
+            self.destroy()
+
+            # Setup next page
+            self.nextPage = CalculateBudget(self.master)
+            self.nextPage.pack()
 
 # ----------------------------------------
 
