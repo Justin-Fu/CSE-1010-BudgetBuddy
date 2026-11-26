@@ -90,7 +90,7 @@ class BudgetBuddyGUI(tk.Tk):
         tk.Button(self.initialPage, text="Import a Json File", command=self.goLoadFile).pack(pady=20)
         
         # Testing Purposes - Skip to a specific page when testing running file
-        tk.Button(self.initialPage, text="Skip - Testing Purposes", command=self.testSkipPage).pack(pady=20)
+        # tk.Button(self.initialPage, text="Skip - Testing Purposes", command=self.testSkipPage).pack(pady=20)
         
         # Load Initial Page
         self.initialPage.pack()
@@ -484,11 +484,14 @@ class CalculateBudget(ttk.Frame):
 
         # Buttons to save as json file or txt file
         tk.Label(self, text=f"\n").pack(pady=5)
-        tk.Button(self, text="Save as json file", command=self.write_to_file_json).pack(pady=10)
-        tk.Button(self, text="Save as txt file", command=self.write_to_file_txt).pack(pady=10)
+        tk.Button(self, text="Save as json file", command=self.write_to_file_json).pack(pady=20)
+        tk.Button(self, text="Save as txt file", command=self.write_to_file_txt).pack(pady=20)
 
         # Load Button - when user wants to load from an existing json file
-        tk.Button(self, text="Import a new Json File (Overwrites existing data)", command=self.goLoadFile).pack(pady=20)
+        tk.Button(self, text="Import a new Json File (Overwrites existing data dictionary)", command=self.goLoadFile).pack(pady=20)
+
+        # Start New Button - when user wants to clear and go through the process of adding completely new data
+        tk.Button(self, text="Start New (Overwrites existing data dictionary)", command=self.goStartOver).pack(pady=20)
         
         # Testing Purposes: prints the dictionary data
         # print(data)
@@ -562,6 +565,22 @@ class CalculateBudget(ttk.Frame):
             # Setup next page
             self.nextPage = CalculateBudget(self.master)
             self.nextPage.pack()
+
+    # --------------------
+
+    # Starts the user input data screen again, clears existing data
+    def goStartOver(self):
+
+        # Resets Dictionary Data
+        global data
+        data = {}
+
+        # Removes current page
+        self.destroy()
+
+        # Setup next page
+        self.nextPage = InitialPage(self.master)
+        self.nextPage.pack()
 
 # ----------------------------------------
 
