@@ -571,7 +571,7 @@ class CalculateBudget(ttk.Frame):
     # Starts the user input data screen again, clears existing data
     def goStartOver(self):
 
-        # Resets Dictionary Data
+        # Reset empty global dictionary data
         global data
         data = {}
 

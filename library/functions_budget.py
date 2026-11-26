@@ -308,8 +308,27 @@ def validate_json_file(self):
                 raise ValueError(errorMessage)
 
             # ----------
-            # Valid JSON is returned as python dictionary, variable: data
+            # Check for keys that are not in expenseCategoryList
 
+            #requiredCategories = ["name", "income", "expenseCategoryNumber", "expenseCategoryList"],
+            #expectedCategories = [data["expenseCategoryList"]]
+            
+            """
+            for x in data.keys():
+                if (x not in expectedCategories) and (x not in requiredCategories):
+                    errorMessage = ["HMMMM"]
+                    raise ValueError(errorMessage)
+                
+                if x in expectedCategories or x in requiredCategories:
+                    errorMessage = ["H2MMMM"]
+                    raise ValueError(errorMessage)
+            """
+
+            #for key, value in data:
+            #    print(data)
+
+            # ----------
+            # Valid JSON is returned as python dictionary, variable: data
             return True, data
 
     # ----------
@@ -318,7 +337,7 @@ def validate_json_file(self):
         errorMessage = ["No File was selected"]
         error_message_window(self, errorMessage)
         return False, ""
-
+    
     # ----------
     # Error Message Window for a file not found
     except FileNotFoundError:
