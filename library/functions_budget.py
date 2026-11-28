@@ -79,14 +79,20 @@ def validate_numbers(validateList):
 
     """
 
+    # Stores error messages
     errorMessages = []
     
+    # isNumbersValid is set to default true and will be set to false if there is an invalid input
     isNumbersValid = True
     for x in validateList:
 
+        # users get validate numbers function to determine if a number is valid
         validStatus, message = get_validate_numbers(x[0], x[1])
 
+        # Appends the error message to the error messages list
         errorMessages.append(f"{x[2]} - {message}")
+
+        # Sets isNumbersValid to False if there is any invalid input
         if validStatus == False:
             isNumbersValid = False
 
@@ -95,40 +101,54 @@ def validate_numbers(validateList):
 # --------------------
 
 def validate_strings(validateList, checkSpecialKeys):
+    """
+    The purpose of this function is the validate the user input strings
+        if checkSpecialKeys is set to True, then will prevent the string from having the same string as special categories to prevent user confusion
+        checks for duplicate strings that already exist and prevent empty strings from being validated
 
+    """
+
+    # Stores error messages for each string
     stringErrorMessages = []
+
+    # Stores any existing strings
     existingStrings = []
 
+    # Special Categories
     specialCategories = ["name", "income", "expensecategorynumber", "expensecategorylist"]
     
+    # isStringsValid is set to default True, unless there is an invalid string, then it will be set to False
     isStringsValid = True
     for x in validateList:
     
         # x[0] is the user input
-        
         userInput = x[0]
 
         # x[1] is the category of the item
         # Example: "John Smith", "User Name"
         # Example: "Grocery", "User Expense 01"
 
+        # Checks for empty strings
         if len(userInput) == 0:
             stringErrorMessages.append(f"{x[1]} - String Cannot be Empty")
             isStringsValid = False
         
+        # Checks for duplicate strings
         elif userInput in existingStrings:
             stringErrorMessages.append(f"{x[1]} - Duplicate String")
             isStringsValid = False
         
+        # If checkSpecialKeys is True, then checks for if string is in special category
         elif userInput.lower() in specialCategories and checkSpecialKeys == True:
             stringErrorMessages.append(f"{x[1]} - Cannot be the same name as a special category")
             isStringsValid = False
 
+        # if valid input then appends to existing strings list
         else:
             stringErrorMessages.append(f"{x[1]} - Valid Input")
             existingStrings.append(userInput)
             
-
+    # Returns result if the stinrgs are valid and their error messages
     return isStringsValid, stringErrorMessages
 
 # --------------------
@@ -174,7 +194,7 @@ def validate_split_string(userInput, expenseName, data):
         # -----
         # Error Handling
 
-                    # Error Message for negative values or zero value
+                # Error Message for negative values or zero value
                 else:
                     return False,"input a valid positive float input for Cost", None, None
 
@@ -263,7 +283,7 @@ def validate_json_file(self):
             }
         },
         
-        # No additional properties that do not match the regex formats
+        # No additional properties allowed that do not match the regex formats
         "additionalProperties": False
     }
 
@@ -273,10 +293,6 @@ def validate_json_file(self):
 
         # Uses the os file dialog to open a file, default directory is the current directory where file is run
         fileName = filedialog.askopenfilename(initialdir = os.getcwd(), title = "Select a JSON File", filetypes = (("JSON file","*.json*"), ("All Files", ".*")))
-        
-        # Testing Purposes
-        # fileName = "a_json_file.json"
-        # fileName = "output_file.json"
 
         # ----------
         # Opens the file in read mode
@@ -416,21 +432,34 @@ def error_message_window(self, totalErrorMessages):
 # --------------------
 
 def calc_balance(income, expenses):
+    """
+    The purpose of this function is to calculate the total balance by subtracting expenses from income
 
+    """
+
+    # Calculates the balance
     balance = income - expenses
 
+    # Returns the balance
     return balance
 
 # --------------------
 
 def financial_status(balance):
+    """
+    The purpose of this function is the return a message, depending on the balance
 
+    """
+
+    # Break Even Message - balance is 0
     if balance == 0:
         return 'You are breaking even.'
 
+    # Saving Money Message - balance is positive
     elif balance > 0:
         return 'Great! You are saving money!'
 
+    # Overspending Money Message - balance is negative
     else:
         return '**WARNING** You are overspending!'
 

@@ -116,6 +116,7 @@ class BudgetBuddyGUI(tk.Tk):
     # Get and verify JSON File input
     def goLoadFile(self):
 
+        # Sets global dictionary data to the json file entry input
         global data
         isValidFile, data = functions_budget.validate_json_file(self.initialPage)
 
@@ -129,7 +130,7 @@ class BudgetBuddyGUI(tk.Tk):
     
     # --------------------
     
-    # Testing Purposes
+    # Testing Purposes - Skip to a specific page when testing running file
     def testSkipPage(self):
 
         # Set test global dictionary data (used for testing purposes to save time)
@@ -148,7 +149,7 @@ class BudgetBuddyGUI(tk.Tk):
         # Removes current page
         self.initialPage.destroy()
 
-        # Setup next page
+        # Setup next page - Change class entry here to skip to intended page
         self.nextPage = CalculateBudget(self)
         self.nextPage.pack()
 
@@ -188,7 +189,9 @@ class InitialPage(tk.Frame):
         self.expenseCategoryNumber = tk.Entry(self)
         self.expenseCategoryNumber.pack(pady=5)
 
-
+        # -----
+        
+        # Continue Button
         tk.Label(self, text=f"\n").pack(pady=5)
         tk.Button(self, text="Continue", command=self.goNextPage).pack(pady=40)
 
@@ -211,12 +214,12 @@ class InitialPage(tk.Frame):
         isStringsValid, stringErrorMessages = functions_budget.validate_strings(userStringInputList, checkSpecialKeys=False)
 
         # ----------
-        # if/else statement for the 
+        # if/else statement to check if the user inputs are valid
         if isNumbersValid == True and isStringsValid == True:
 
             # ---------- 
             # Validated Input gets added to the dictionary entries
-            data["name"] = self.nameEntry.get().strip().capitalize()
+            data["name"] = self.nameEntry.get().strip()
             data["income"] = float(self.incomeEntry.get())
             data["expenseCategoryNumber"] = int(self.expenseCategoryNumber.get())
 
@@ -312,9 +315,6 @@ class InitialBudget(ttk.Frame):
             # Example: "Grocery": {} "Car": {}
             for x in self.expenseCategoryListName:
                 data[x] = {}
-            
-            # Testing Purposes - Dictionary data
-            # print(data)
 
             # ----------
             # Removes current page / Setup next page
@@ -409,9 +409,6 @@ class GetInputExpenses(ttk.Frame):
             # Add the dictionary key/value the Type Cost to its category in the data nested dictionary
             data[expenseName][inputType] = inputExpense
             
-            # Testing Purposes - Dictionary data
-            # print(data)
-            
             # ----------
             # Repeats same page again with expenseNumber increased by 1
             
@@ -472,16 +469,13 @@ class CalculateBudget(ttk.Frame):
         tk.Label(self, text=f"\nHello {data['name']} this is the budgeting assistant!").pack(pady=5)
         tk.Label(self, text=f"\nTotal Income: ${data['income']:.2f}").pack(pady=5)
 
+        # Calls the calculate budget function to calculate the current budget
         totalExpenses, balanceCalculated, balanceMessage = self.calculateBudget()
 
+        # Lists out the total expenses, balance, and balance message
         tk.Label(self, text=f"Total Expenses: ${totalExpenses:.2f}").pack(pady=5)
         tk.Label(self, text=f"Total Balance: ${balanceCalculated:.2f}").pack(pady=5)
         tk.Label(self, text=f"{balanceMessage}").pack(pady=5)
-        
-        # Testing Purposes: prints totalExpenses, balanceCalculated, and balanceMessage
-        #print(totalExpenses)
-        #print(balanceCalculated)
-        #print(balanceMessage)
 
         # Buttons to save as json file or txt file
         tk.Label(self, text=f"\n").pack(pady=5)
@@ -493,20 +487,21 @@ class CalculateBudget(ttk.Frame):
 
         # Start New Button - when user wants to clear and go through the process of adding completely new data
         tk.Button(self, text="Start New (Overwrites existing data dictionary)", command=self.goStartOver).pack(pady=20)
-        
-        # Testing Purposes: prints the dictionary data
-        # print(data)
 
     # ----------
     
     def calculateBudget(self):
 
+        # Adds total expenses
         totalExpenses = sum([data[x][y] for x in data["expenseCategoryList"] for y in data[x]])
 
+        # uses calc balance function to find the total balance
         balanceCalculated = functions_budget.calc_balance(data["income"], totalExpenses)
 
+        # uses financial status to output a message depending on the financial status
         balanceMessage = functions_budget.financial_status(balanceCalculated)
 
+        # Returns a calculated budget
         return totalExpenses, balanceCalculated, balanceMessage
 
     # ----------
@@ -556,9 +551,11 @@ class CalculateBudget(ttk.Frame):
     # Get and verify JSON File input
     def goLoadFile(self):
 
+        # Replaces data dictionay with the new file, sets it as a global variable
         global data
         isValidFile, data = functions_budget.validate_json_file(self)
 
+        # Only moves on to the calculate budget page if the file is valid
         if isValidFile == True:
             # Removes current page
             self.destroy()
