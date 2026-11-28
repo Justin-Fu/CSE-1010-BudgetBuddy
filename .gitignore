@@ -1,5 +1,7 @@
-library/__pycache__/
+# Release Script File
 release.sh
+
+# Expenses Input and Output Files / Test Files
 expenses_data.txt
 input_file.txt
 output_file.txt
@@ -8,6 +10,7 @@ output_file.json
 data/
 
 # Byte-compiled / optimized / DLL files
+library/__pycache__/
 __pycache__/
 *.py[codz]
 *$py.class
