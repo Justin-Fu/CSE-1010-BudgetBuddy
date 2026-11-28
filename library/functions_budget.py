@@ -401,6 +401,11 @@ def validate_json_file(self):
 # --------------------
 
 def error_message_window(self, totalErrorMessages):
+    """
+    The purpose of this function is to display an error message window to the user
+        with details of the errors that need to be corrected
+
+    """
 
     # ----------    
     # Creates the Error Window
