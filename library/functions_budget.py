@@ -94,15 +94,23 @@ def validate_numbers(validateList):
 
 # --------------------
 
-def validate_strings(validateList):
+def validate_strings(validateList, checkSpecialKeys):
 
     stringErrorMessages = []
     existingStrings = []
+
+    specialCategories = ["name", "income", "expensecategorynumber", "expensecategorylist"]
     
     isStringsValid = True
     for x in validateList:
     
+        # x[0] is the user input
+        
         userInput = x[0]
+
+        # x[1] is the category of the item
+        # Example: "John Smith", "User Name"
+        # Example: "Grocery", "User Expense 01"
 
         if len(userInput) == 0:
             stringErrorMessages.append(f"{x[1]} - String Cannot be Empty")
@@ -110,6 +118,10 @@ def validate_strings(validateList):
         
         elif userInput in existingStrings:
             stringErrorMessages.append(f"{x[1]} - Duplicate String")
+            isStringsValid = False
+        
+        elif userInput.lower() in specialCategories and checkSpecialKeys == True:
+            stringErrorMessages.append(f"{x[1]} - Cannot be the same name as a special category")
             isStringsValid = False
 
         else:
@@ -308,24 +320,29 @@ def validate_json_file(self):
                 raise ValueError(errorMessage)
 
             # ----------
-            # Check for keys that are not in expenseCategoryList
-
-            #requiredCategories = ["name", "income", "expenseCategoryNumber", "expenseCategoryList"],
-            #expectedCategories = [data["expenseCategoryList"]]
+            # Checks each value in expenseCategoryList and raises error if they are not in data dictionary keys
             
-            """
-            for x in data.keys():
-                if (x not in expectedCategories) and (x not in requiredCategories):
-                    errorMessage = ["HMMMM"]
+            specialCategories = ["name", "income", "expenseCategoryNumber", "expenseCategoryList"]
+            
+            for x in data["expenseCategoryList"]:
+                # Raises a ValueError if the entry is not found in the dictionary keys
+                if x not in data.keys():
+                    errorMessage = f"{x} - Not found in the dictionary keys"
                     raise ValueError(errorMessage)
                 
-                if x in expectedCategories or x in requiredCategories:
-                    errorMessage = ["H2MMMM"]
+            # ----------
+            # Checks each value if they have the same name in specialCategories - prevents confusing names with special names
+                if x.lower() in [y.lower() for y in specialCategories]:
+                    errorMessage = f"{x} - Cannot be the same name as a special category:\n{specialCategories}"
                     raise ValueError(errorMessage)
-            """
-
-            #for key, value in data:
-            #    print(data)
+                
+            # ----------
+            # Check for values in expenseCategoryList that are not in dictionary data keys
+            
+            for x in data.keys():
+                if x not in specialCategories and x not in data["expenseCategoryList"]:
+                    errorMessage = f"{x} - Not found in the expenseCategoryList"
+                    raise ValueError(errorMessage)
 
             # ----------
             # Valid JSON is returned as python dictionary, variable: data
@@ -362,7 +379,7 @@ def validate_json_file(self):
     # ----------
     # Error Message Window for ValueError
     except ValueError as e:
-        error_message_window(self, [e])
+        error_message_window(self, [f"{e}".replace("\n", "\n")])
         return False, ""
 
 # --------------------

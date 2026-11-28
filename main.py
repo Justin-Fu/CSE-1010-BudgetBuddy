@@ -208,7 +208,7 @@ class InitialPage(tk.Frame):
 
         # Format: Tuple: (name, "User Name")
         userStringInputList = [(self.nameEntry.get(), "User Name")]
-        isStringsValid, stringErrorMessages = functions_budget.validate_strings(userStringInputList)
+        isStringsValid, stringErrorMessages = functions_budget.validate_strings(userStringInputList, checkSpecialKeys=False)
 
         # ----------
         # if/else statement for the 
@@ -286,7 +286,7 @@ class InitialBudget(ttk.Frame):
         ]
 
         # ----------
-        # List Comprehension: Retrieves the expenseCategoryListName and puts it into a list for functions_budget.validate_strings function
+        # List Comprehension: Retrieves the expenseCategoryListName and puts it into a list for validate strings function
         self.expenseCategoryList = [
 
             # Each item is a tuple
@@ -297,8 +297,9 @@ class InitialBudget(ttk.Frame):
         ]
         
         # ----------
-        # String Validation - Strings cannot be empty
-        isStringsValid, stringErrorMessages = functions_budget.validate_strings(self.expenseCategoryList)
+        # String Validation - Strings cannot be empty and cannot be a special key
+        # Format: Tuple: ("Sample Expense Category", "User Expense 00")
+        isStringsValid, stringErrorMessages = functions_budget.validate_strings(self.expenseCategoryList, checkSpecialKeys=True)
 
         # Checks is the string is valid
         if isStringsValid == True:
