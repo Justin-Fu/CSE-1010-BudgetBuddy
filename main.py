@@ -11,17 +11,17 @@
 
 # Imports Tkinter
 import tkinter as tk
-from tkinter import messagebox, Toplevel, ttk
+from tkinter import messagebox, Toplevel, ttk, filedialog
 
-# Imports classes_10.py and functions_10.py
+# Imports functions_budget.py
 from library import functions_budget
-from library.classes_budget import Budget
 
-# Imports math
-import math
+# Imports math and os
+import math, os
 
-# Imports json
-import json
+# Import json
+import json, jsonschema
+from jsonschema import validate
 
 # ----------------------------------------
 
@@ -84,14 +84,13 @@ class BudgetBuddyGUI(tk.Tk):
         tk.Label(self.initialPage, text="By: Justin Fu").pack(pady=20)
         
         # Start Button - when user does not want to load from an existing json file
-        tk.Button(self.initialPage, text="Start", command=self.goNextPage).pack(pady=20)
-        
+        tk.Button(self.initialPage, text="Start New File", command=self.goNextPage).pack(pady=20)
         
         # Load Button - when user wants to load from an existing json file
-        #tk.Button(self.initialPage, text="Load from JSON File", command=self.goNextPage).pack(pady=20)
+        tk.Button(self.initialPage, text="Import a Json File", command=self.goLoadFile).pack(pady=20)
         
         # Testing Purposes - Skip to a specific page when testing running file
-        tk.Button(self.initialPage, text="Skip", command=self.testSkipPage).pack(pady=20)
+        # tk.Button(self.initialPage, text="Skip - Testing Purposes", command=self.testSkipPage).pack(pady=20)
         
         # Load Initial Page
         self.initialPage.pack()
@@ -102,7 +101,6 @@ class BudgetBuddyGUI(tk.Tk):
     def goNextPage(self):
 
         # Removes current page
-        self.initialPage.pack_forget()
         self.initialPage.destroy()
 
         # Set empty global dictionary data
@@ -114,8 +112,25 @@ class BudgetBuddyGUI(tk.Tk):
         self.nextPage.pack()
 
     # --------------------
+
+    # Get and verify JSON File input
+    def goLoadFile(self):
+
+        # Sets global dictionary data to the json file entry input
+        global data
+        isValidFile, data = functions_budget.validate_json_file(self.initialPage)
+
+        if isValidFile == True:
+            # Removes current page
+            self.initialPage.destroy()
+
+            # Setup next page
+            self.nextPage = CalculateBudget(self)
+            self.nextPage.pack()
     
-    # Testing Purposes
+    # --------------------
+    
+    # Testing Purposes - Skip to a specific page when testing running file
     def testSkipPage(self):
 
         # Set test global dictionary data (used for testing purposes to save time)
@@ -132,10 +147,9 @@ class BudgetBuddyGUI(tk.Tk):
 
         
         # Removes current page
-        self.initialPage.pack_forget()
         self.initialPage.destroy()
 
-        # Setup next page
+        # Setup next page - Change class entry here to skip to intended page
         self.nextPage = CalculateBudget(self)
         self.nextPage.pack()
 
@@ -175,7 +189,9 @@ class InitialPage(tk.Frame):
         self.expenseCategoryNumber = tk.Entry(self)
         self.expenseCategoryNumber.pack(pady=5)
 
-
+        # -----
+        
+        # Continue Button
         tk.Label(self, text=f"\n").pack(pady=5)
         tk.Button(self, text="Continue", command=self.goNextPage).pack(pady=40)
 
@@ -195,21 +211,20 @@ class InitialPage(tk.Frame):
 
         # Format: Tuple: (name, "User Name")
         userStringInputList = [(self.nameEntry.get(), "User Name")]
-        isStringsValid, stringErrorMessages = functions_budget.validate_strings(userStringInputList)
+        isStringsValid, stringErrorMessages = functions_budget.validate_strings(userStringInputList, checkSpecialKeys=False)
 
         # ----------
-        # if/else statement for the 
+        # if/else statement to check if the user inputs are valid
         if isNumbersValid == True and isStringsValid == True:
 
             # ---------- 
             # Validated Input gets added to the dictionary entries
-            data["name"] = self.nameEntry.get().strip().capitalize()
+            data["name"] = self.nameEntry.get().strip()
             data["income"] = float(self.incomeEntry.get())
             data["expenseCategoryNumber"] = int(self.expenseCategoryNumber.get())
 
             # ---------- 
             # Removes current page / Setup next page
-            self.pack_forget()
             self.destroy()
             self.nextPage = InitialBudget(self.master)
             self.nextPage.pack()
@@ -220,34 +235,7 @@ class InitialPage(tk.Frame):
         # Error Message Window Popup detailing the User Input Errors
         else:
 
-            # ----------    
-            # Creats the Error Window
-
-            error_window = Toplevel(self)
-            error_window.title("Error Message")
-            error_window.geometry("1000x500")
-
-            # ----------
-            # Error Window Text
-            
-            tk.Label(error_window, text="\nERROR").pack(pady=5)
-            tk.Label(error_window, text="Error Messages:").pack(pady=5)
-            
-            # ----------
-            # Outputs all Feedback Messages
-
-            totalErrorMessages = stringErrorMessages + errorMessages
-            for x in totalErrorMessages:
-                tk.Label(error_window, text = x).pack(pady=5)
-
-            # ----------
-            # Close Window Button
-
-            tk.Label(error_window, text=f"\n").pack(pady=5)
-            tk.Button(error_window, text="Close", command=lambda: error_window.destroy()).pack(pady=10)
-            
-            # Enter/Return Keybind also works to close the window
-            error_window.bind("<Return>", lambda event: error_window.destroy())
+            functions_budget.error_message_window(self, stringErrorMessages + errorMessages)
 
         # ----------
 
@@ -301,7 +289,7 @@ class InitialBudget(ttk.Frame):
         ]
 
         # ----------
-        # List Comprehension: Retrieves the expenseCategoryListName and puts it into a list for functions_budget.validate_strings function
+        # List Comprehension: Retrieves the expenseCategoryListName and puts it into a list for validate strings function
         self.expenseCategoryList = [
 
             # Each item is a tuple
@@ -312,8 +300,9 @@ class InitialBudget(ttk.Frame):
         ]
         
         # ----------
-        # String Validation - Strings cannot be empty
-        isStringsValid, stringErrorMessages = functions_budget.validate_strings(self.expenseCategoryList)
+        # String Validation - Strings cannot be empty and cannot be a special key
+        # Format: Tuple: ("Sample Expense Category", "User Expense 00")
+        isStringsValid, stringErrorMessages = functions_budget.validate_strings(self.expenseCategoryList, checkSpecialKeys=True)
 
         # Checks is the string is valid
         if isStringsValid == True:
@@ -326,14 +315,9 @@ class InitialBudget(ttk.Frame):
             # Example: "Grocery": {} "Car": {}
             for x in self.expenseCategoryListName:
                 data[x] = {}
-            
-            # Testing Purposes - Dictionary data
-            # print(data)
 
             # ----------
             # Removes current page / Setup next page
-
-            self.pack_forget()
             self.destroy()
             self.nextPage = GetInputExpenses(self.master)
             self.nextPage.pack()
@@ -342,33 +326,7 @@ class InitialBudget(ttk.Frame):
         # Error Message Window Popup detailing the User Input Errors
         else:
 
-            # ----------    
-            # Creats the Error Window
-
-            error_window = Toplevel(self)
-            error_window.title("Error Message")
-            error_window.geometry("1000x500")
-
-            # ----------
-            # Error Window Text
-            
-            tk.Label(error_window, text="\nERROR").pack(pady=5)
-            tk.Label(error_window, text="Error Messages:").pack(pady=5)
-            
-            # ----------
-            # Outputs all Feedback Messages
-
-            for x in stringErrorMessages:
-                tk.Label(error_window, text = x).pack(pady=5)
-
-            # ----------
-            # Close Window Button
-
-            tk.Label(error_window, text=f"\n").pack(pady=5)
-            tk.Button(error_window, text="Close", command=lambda: error_window.destroy()).pack(pady=10)
-            
-            # Enter/Return Keybind also works to close the window
-            error_window.bind("<Return>", lambda event: error_window.destroy())
+            functions_budget.error_message_window(self, stringErrorMessages)
 
         # ----------
 
@@ -447,18 +405,14 @@ class GetInputExpenses(ttk.Frame):
         # ----------
         # If input is valid check
         if isValidInput == True:
-            self.pack_forget()
-            self.destroy()
-
+            
             # Add the dictionary key/value the Type Cost to its category in the data nested dictionary
             data[expenseName][inputType] = inputExpense
-            
-            # Testing Purposes - Dictionary data
-            # print(data)
             
             # ----------
             # Repeats same page again with expenseNumber increased by 1
             
+            self.destroy()
             self.nextPage = GetInputExpenses(self.master, self.expenseNumber+1, self.expenseGroupNumber)
             self.nextPage.pack()
 
@@ -466,32 +420,7 @@ class GetInputExpenses(ttk.Frame):
         # Error Message Window Popup detailing the User Input Errors
         else:
 
-            # ----------    
-            # Creats the Error Window
-
-            error_window = Toplevel(self)
-            error_window.title("Error Message")
-            error_window.geometry("1000x500")
-
-            # ----------
-            # Error Window Text
-            
-            tk.Label(error_window, text="\nERROR").pack(pady=5)
-            tk.Label(error_window, text="Error Messages:").pack(pady=5)
-            
-            # ----------
-            # Outputs all Feedback Messages
-
-            tk.Label(error_window, text = f"{errorMessage}").pack(pady=5)
-
-            # ----------
-            # Close Window Button
-
-            tk.Label(error_window, text=f"\n").pack(pady=5)
-            tk.Button(error_window, text="Close", command=lambda: error_window.destroy()).pack(pady=10)
-            
-            # Enter/Return Keybind also works to close the window
-            error_window.bind("<Return>", lambda event: error_window.destroy())
+            functions_budget.error_message_window(self, errorMessage)
 
     # ----------   
         
@@ -504,7 +433,6 @@ class GetInputExpenses(ttk.Frame):
         """
 
         # Removes current page
-        self.pack_forget()
         self.destroy()
 
         # Repeats the same class, except increased expense group number and reset expense number to 0
@@ -522,7 +450,6 @@ class GetInputExpenses(ttk.Frame):
         """
 
         # Removes current page
-        self.pack_forget()
         self.destroy()
 
         # Setup next page
@@ -542,35 +469,39 @@ class CalculateBudget(ttk.Frame):
         tk.Label(self, text=f"\nHello {data['name']} this is the budgeting assistant!").pack(pady=5)
         tk.Label(self, text=f"\nTotal Income: ${data['income']:.2f}").pack(pady=5)
 
+        # Calls the calculate budget function to calculate the current budget
         totalExpenses, balanceCalculated, balanceMessage = self.calculateBudget()
 
+        # Lists out the total expenses, balance, and balance message
         tk.Label(self, text=f"Total Expenses: ${totalExpenses:.2f}").pack(pady=5)
         tk.Label(self, text=f"Total Balance: ${balanceCalculated:.2f}").pack(pady=5)
         tk.Label(self, text=f"{balanceMessage}").pack(pady=5)
-        
-        # Testing Purposes: prints totalExpenses, balanceCalculated, and balanceMessage
-        #print(totalExpenses)
-        #print(balanceCalculated)
-        #print(balanceMessage)
 
         # Buttons to save as json file or txt file
         tk.Label(self, text=f"\n").pack(pady=5)
-        tk.Button(self, text="Save as json file", command=self.write_to_file_json).pack(pady=10)
-        tk.Button(self, text="Save as txt file", command=self.write_to_file_txt).pack(pady=10)
-        
-        # Testing Purposes: prints the dictionary data
-        # print(data)
+        tk.Button(self, text="Save as json file", command=self.write_to_file_json).pack(pady=20)
+        tk.Button(self, text="Save as txt file", command=self.write_to_file_txt).pack(pady=20)
+
+        # Load Button - when user wants to load from an existing json file
+        tk.Button(self, text="Import a new Json File (Overwrites existing data dictionary)", command=self.goLoadFile).pack(pady=20)
+
+        # Start New Button - when user wants to clear and go through the process of adding completely new data
+        tk.Button(self, text="Start New (Overwrites existing data dictionary)", command=self.goStartOver).pack(pady=20)
 
     # ----------
     
     def calculateBudget(self):
 
+        # Adds total expenses
         totalExpenses = sum([data[x][y] for x in data["expenseCategoryList"] for y in data[x]])
 
+        # uses calc balance function to find the total balance
         balanceCalculated = functions_budget.calc_balance(data["income"], totalExpenses)
 
+        # uses financial status to output a message depending on the financial status
         balanceMessage = functions_budget.financial_status(balanceCalculated)
 
+        # Returns a calculated budget
         return totalExpenses, balanceCalculated, balanceMessage
 
     # ----------
@@ -614,6 +545,40 @@ class CalculateBudget(ttk.Frame):
                 
                 # Outputs a newline to seperate each category
                 outputFile.write("\n")
+
+    # --------------------
+
+    # Get and verify JSON File input
+    def goLoadFile(self):
+
+        # Replaces data dictionay with the new file, sets it as a global variable
+        global data
+        isValidFile, data = functions_budget.validate_json_file(self)
+
+        # Only moves on to the calculate budget page if the file is valid
+        if isValidFile == True:
+            # Removes current page
+            self.destroy()
+
+            # Setup next page
+            self.nextPage = CalculateBudget(self.master)
+            self.nextPage.pack()
+
+    # --------------------
+
+    # Starts the user input data screen again, clears existing data
+    def goStartOver(self):
+
+        # Reset empty global dictionary data
+        global data
+        data = {}
+
+        # Removes current page
+        self.destroy()
+
+        # Setup next page
+        self.nextPage = InitialPage(self.master)
+        self.nextPage.pack()
 
 # ----------------------------------------
 
