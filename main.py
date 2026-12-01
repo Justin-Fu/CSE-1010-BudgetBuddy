@@ -29,6 +29,10 @@ from jsonschema import validate
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+# Set Author Names
+global creditNames
+creditNames = "By: Justin Fu, Dylan Butler, Claire Liao"
+
 # JF
 # ----------------------------------------
 
@@ -88,7 +92,7 @@ class BudgetBuddyGUI(tk.Tk):
         tk.Label(self.initialPage, text="Budget Buddy GUI Project").pack(pady=20)
 
         # Title Authors
-        tk.Label(self.initialPage, text="By: Justin Fu, Dylan Butler, Claire Liao").pack(pady=20)
+        tk.Label(self.initialPage, text=creditNames).pack(pady=20)
         
         # Start Button - when user does not want to load from an existing json file
         tk.Button(self.initialPage, text="Start New File", command=self.goNextPage).pack(pady=20)
@@ -181,6 +185,7 @@ class InitialPage(tk.Frame):
 
         # Label
         tk.Label(self, text="\nThis is a budget processing system\n").pack(pady=10)
+        tk.Label(self, text=creditNames).pack(pady=5)
 
         # -----
 
@@ -264,6 +269,7 @@ class InitialBudget(ttk.Frame):
         # Initial Text
 
         tk.Label(self, text=f"\nHello {data['name']} this is the budgeting assistant!").pack(pady=5)
+        tk.Label(self, text=creditNames).pack(pady=5)
         tk.Label(self, text=f"\nTotal Income: ${data['income']:.2f}").pack(pady=5)
 
         # ----------
@@ -283,11 +289,14 @@ class InitialBudget(ttk.Frame):
         # Continue Button
         
         tk.Label(self, text=f"\n").pack(pady=5)
-        tk.Button(self, text="Continue", command=self.goNextPage).pack(pady=10)
+        tk.Button(self, text="Continue - Go to Budget Page", command=lambda: self.goNextPage(skipPage=True)).pack(pady=10)
+        tk.Button(self, text="Continue - Add Expenses before Budget Page", command=lambda: self.goNextPage(skipPage=False)).pack(pady=10)
+
+        
 
     # ----------
     
-    def goNextPage(self):
+    def goNextPage(self, skipPage):
 
         # ----------
         # List Comprehension: Retrieves the Expense Category List from the tk.Entry when the tk.Button is pressed
@@ -333,7 +342,15 @@ class InitialBudget(ttk.Frame):
             # ----------
             # Removes current page / Setup next page
             self.destroy()
-            self.nextPage = GetInputExpenses(self.master)
+            
+            # Skip Options - If user selects skip pages then go directly to the budget page
+            if skipPage == True:
+                self.nextPage = CalculateBudget(self.master)
+            
+            # User selects to enter the options manually before going to the budget page
+            else:
+                self.nextPage = GetInputExpenses(self.master)
+            
             self.nextPage.pack()
 
         # ----------
@@ -361,6 +378,7 @@ class GetInputExpenses(ttk.Frame):
         
         # Initial Text
         tk.Label(self, text=f"\nHello {data['name']} this is the budgeting assistant!").pack(pady=5)
+        tk.Label(self, text=creditNames).pack(pady=5)
         tk.Label(self, text=f"\nTotal Income: ${data['income']:.2f}").pack(pady=5)
 
         # ----------
@@ -390,6 +408,8 @@ class GetInputExpenses(ttk.Frame):
         if self.expenseGroupNumber+1 < len(data["expenseCategoryList"]):
             nextText = f"Go to next category: {data['expenseCategoryList'][self.expenseGroupNumber+1]} (Ignore Current Input)"
             tk.Button(self, text=nextText, command=self.goNextCategory).pack(pady=15)
+            skipText = "Go to calculate budget (Ignore Current Input)"
+            tk.Button(self, text=skipText, command=self.goNextPage).pack(pady=15)
 
         # ----------
         # Next Button message will show generic next text label if it has reached the end of the expenseCategoryList
@@ -486,7 +506,8 @@ class CalculateBudget(ttk.Frame):
         # JF
         # Initial Text
         tk.Label(self, text=f"\nHello {data['name']} this is the budgeting assistant!").pack(pady=5)
-        tk.Label(self, text=f"\nTotal Income: ${data['income']:.2f}").pack(pady=5)
+        tk.Label(self, text=creditNames).pack(pady=5)
+        tk.Label(self, text=f"Total Income: ${data['income']:.2f}").pack(pady=5)
 
         # DB
         self.totalsLabel = tk.Label(self)
@@ -494,7 +515,7 @@ class CalculateBudget(ttk.Frame):
         self.refreshTotals()
 
         # Expense editor
-        editor = ttk.LabelFrame(self, text="Edit Expenses", padding=12)
+        editor = ttk.LabelFrame(self, text="Edit Expenses", padding=15)
         editor.pack(pady=10, fill="x")
         ttk.Label(editor, text="Category").pack(anchor="w")
         self.category = ttk.Combobox(editor, values=data["expenseCategoryList"], state="readonly")
@@ -509,8 +530,19 @@ class CalculateBudget(ttk.Frame):
         ttk.Label(editor, text="Enter expense and amount (example: snack 5.00)").pack(anchor="w")
         self.expenseEntry = ttk.Entry(editor)
         self.expenseEntry.pack(fill="x")
-        ttk.Button(editor, text="Add Expense", command=self.addExpense).pack(side="left", pady=5)
-        ttk.Button(editor, text="Delete Selected", command=self.deleteExpense).pack(side="right", pady=5)
+        
+        row1 = ttk.Frame(editor)
+        row1.pack(fill="x")
+
+        ttk.Button(row1, text="Add Expense", command=self.addExpense).pack(side="left", pady=5)
+        ttk.Button(row1, text="Delete Selected", command=self.deleteExpense).pack(side="right", pady=5)
+
+        # JF - Add and Delete Expense Category
+        row2 = ttk.Frame(editor)
+        row2.pack(fill="x")
+
+        ttk.Button(row2, text="Add Category", command=self.addExpenseCategory).pack(side="left", pady=5)
+        ttk.Button(row2, text="Delete Selected Category", command=self.deleteExpenseCategory).pack(side="right", pady=5)
 
         ttk.Button(self, text="Save Budget (JSON)", command=self.write_to_file_json).pack(pady=8)
         ttk.Button(self, text="Save as TXT", command=self.write_to_file_txt).pack(pady=8)
@@ -561,6 +593,8 @@ class CalculateBudget(ttk.Frame):
         self.refreshExpenses()
         self.refreshTotals()
 
+    # ----------
+    
     # JF
     def calculateBudget(self):
 
@@ -575,6 +609,110 @@ class CalculateBudget(ttk.Frame):
 
         # Returns a calculated budget
         return totalExpenses, balanceCalculated, balanceMessage
+
+    # ----------
+    
+    # JF
+    def addExpenseCategory(self):
+        """
+        The purpose of this function is to validate the string, and if validated, then add the expense category
+
+        """
+
+        # -----
+        def checkAddExpenseCategory(self, userInputExpenseCategory):
+
+            # Checks for string validation
+            isStringsValid, errorMessage = functions_budget.validate_strings([(userInputExpenseCategory, "Expense Category")], checkSpecialKeys=True, checkforWhiteSpace=True)
+            
+            # Validated String
+            if isStringsValid:
+
+                data["expenseCategoryNumber"] += 1
+
+                data["expenseCategoryList"].append(userInputExpenseCategory)
+
+                data[userInputExpenseCategory] = {}
+
+                # Reloads the data
+                self.category["values"] = data["expenseCategoryList"]
+                self.category.current(0)
+                self.refreshExpenses()
+                self.refreshTotals()
+                
+                # Success Message, also closes window
+                add_category_window.destroy()
+                messagebox.showinfo("Notice", f"Expense Category: {userInputExpenseCategory} Added", parent=self)
+                
+            # Invalid String
+            else:
+
+                # Error Message Window
+                functions_budget.error_message_window(self, errorMessage)
+
+        # ----------
+
+        # Creates a new window to add the expense category
+        add_category_window = Toplevel(self)
+        add_category_window.title("Add Category")
+        add_category_window.geometry("1000x300")
+
+        # Gets expense category number count
+        x = data["expenseCategoryNumber"] + 1
+
+        # Info and Entry box to add the string
+        tk.Label(add_category_window, text=f"\nEnter the name for Expense Category {x:02d}:").pack(pady=5)
+        userInputExpenseCategory = tk.Entry(add_category_window)
+        userInputExpenseCategory.pack(pady=5)
+
+        # Button to submit add expense category
+        ttk.Button(add_category_window, text=f"Add Expense Category {x:02d}", command= lambda: checkAddExpenseCategory(self, userInputExpenseCategory.get().strip().capitalize())).pack(pady=5)
+
+        # ----------
+        # Close Window Button
+
+        tk.Button(add_category_window, text="Close", command=lambda: add_category_window.destroy()).pack(pady=10)
+        
+        # Enter/Return Keybind also works to close the window
+        add_category_window.bind("<Return>", lambda event: add_category_window.destroy())
+
+    # ----------
+    
+    def deleteExpenseCategory(self):
+        """
+        The purpose of this function is to delete an entire category of data, if the user confirms yes
+        
+        """
+
+        # Gets the current category selected and confirms for deletion
+        name = self.category.get()
+        deleteConfirmation = messagebox.askyesno(title="Notice", message=f"Delete Category: {name} ?")
+        
+        # Confirms for deletion and the category is not the last category remaining
+        if deleteConfirmation and len(data["expenseCategoryList"]) > 1:
+            
+            # Deletes the Data
+            data["expenseCategoryList"].remove(name)
+            del data[name]
+
+            # Reloads the data
+            self.category["values"] = data["expenseCategoryList"]
+            self.category.current(0)
+            self.refreshExpenses()
+            self.refreshTotals()
+
+            # Success Message
+            messagebox.showinfo("Notice", f"Category: {name} Deleted", parent=self)
+
+        # Category cannot be deleted if there this is the last category remaining
+        elif deleteConfirmation and len(data["expenseCategoryList"]) <= 1:
+            errorMessage = ["There must be at least 1 expense category", "Category Not Deleted"]
+            functions_budget.error_message_window(self, errorMessage)
+        
+        # User selected no on the deleteConfirmation
+        else:
+            errorMessage = ["User did not confirm deletion", "Category Not Deleted"]
+            functions_budget.error_message_window(self, errorMessage)
 
     # ----------
 

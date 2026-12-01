@@ -124,8 +124,15 @@ def validate_strings(validateList, checkSpecialKeys, checkforWhiteSpace):
     isStringsValid = True
     for x in validateList:
     
-        # x[0] is the user input
-        userInput = x[0]
+        try:
+            # x[0] is the user input
+            userInput = x[0]
+
+        # Checks for IndexError
+        except IndexError:
+            stringErrorMessages.append(f"String Cannot be Empty")
+            isStringsValid = False
+            return isStringsValid, stringErrorMessages
 
         # x[1] is the category of the item
         # Example: "John Smith", "User Name"
