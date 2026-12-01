@@ -2,6 +2,8 @@
 # --------------------
 
 # Justin Fu
+# Dylan Butler
+# Claire Liao
 
 # CSE-1010-807
 
@@ -101,7 +103,7 @@ def validate_numbers(validateList):
 
 # --------------------
 
-def validate_strings(validateList, checkSpecialKeys):
+def validate_strings(validateList, checkSpecialKeys, checkforWhiteSpace):
     """
     The purpose of this function is the validate the user input strings
         if checkSpecialKeys is set to True, then will prevent the string from having the same string as special categories to prevent user confusion
@@ -122,8 +124,15 @@ def validate_strings(validateList, checkSpecialKeys):
     isStringsValid = True
     for x in validateList:
     
-        # x[0] is the user input
-        userInput = x[0]
+        try:
+            # x[0] is the user input
+            userInput = x[0]
+
+        # Checks for IndexError
+        except IndexError:
+            stringErrorMessages.append(f"String Cannot be Empty")
+            isStringsValid = False
+            return isStringsValid, stringErrorMessages
 
         # x[1] is the category of the item
         # Example: "John Smith", "User Name"
@@ -137,6 +146,11 @@ def validate_strings(validateList, checkSpecialKeys):
         # Checks for duplicate strings
         elif userInput in existingStrings:
             stringErrorMessages.append(f"{x[1]} - Duplicate String")
+            isStringsValid = False
+
+        # if checkforWhiteSpace is True, then checks that string is only len of 1
+        elif len(userInput.split(" ")) > 1 and checkforWhiteSpace == True:
+            stringErrorMessages.append(f"{x[1]} - String Cannot contain Whitespaces")
             isStringsValid = False
         
         # If checkSpecialKeys is True, then checks for if string is in special category
@@ -179,7 +193,7 @@ def validate_split_string(userInput, expenseName, data):
 
                 if duplicateOverwrite == False:
                     # Error Message for Duplicate Entries
-                    return False, "Duplicate Entry", None, None
+                    return False, ["Duplicate Entry"], None, None
 
 
             # Checks for infinity or nan values
@@ -190,27 +204,27 @@ def validate_split_string(userInput, expenseName, data):
 
                     # Returns validated input
                     # The input type and expense is in a tuple, type is a string, expense is an float
-                    return True, "Valid Input", userInputType, userInputExpense
+                    return True, ["Valid Input"], userInputType, userInputExpense
 
         # -----
         # Error Handling
 
                 # Error Message for negative values or zero value
                 else:
-                    return False,"input a valid positive float input for Cost", None, None
+                    return False, ["input a valid positive float input for Cost"], None, None
 
             # Error Message for inf or NaN values
             else:
-                return False, "no infinity or NaN values", None, None   
+                return False, ["no infinity or NaN values"], None, None   
 
         # Error Message in case of ValueError where the second entry of the list is not a valid float
         except:
-            return False, "Type must be a string and Cost must be a float", None, None
+            return False, ["Type must be a string and Cost must be a float"], None, None
             
 
     # Error Message in case of the list length does not match exactly 2
     else:
-        return False, "Type must be a one string and Cost must be one float, seperated by a space", None, None
+        return False, ["Type must be a one string and Cost must be one float, seperated by a space"], None, None
 
 # --------------------
 
@@ -257,9 +271,8 @@ def validate_json_file(self):
                 # Requires an array (python list)
                 "type": "array",
                 
-                # Regex to match lower()
                 # DB
-                "items": {"type": "string", "minLength": 1},
+                "items": {"type": "string", "minLength": 1, "pattern": "^[A-Z][a-z]+$"},
 
                 # JF
                 # each item in the list must be unique
@@ -270,9 +283,11 @@ def validate_json_file(self):
         # DB
         # Extra keys are categories. A category can be empty after an expense is deleted.
         "additionalProperties": {
-            "type": "object",
-            "propertyNames": {"pattern": r"^\S+$"},
-            "additionalProperties": {"type": "number", "exclusiveMinimum": 0}
+            "^[A-Z][a-z]+$": {
+                "type": "object",
+                "propertyNames": {"pattern": "^[a-z]+$"},
+                "additionalProperties": {"type": "number", "exclusiveMinimum": 0}
+            }
         }
     # JF
     }
