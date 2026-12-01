@@ -1,3 +1,4 @@
+# JF
 # --------------------
 
 # Justin Fu
@@ -257,34 +258,23 @@ def validate_json_file(self):
                 "type": "array",
                 
                 # Regex to match lower()
-                "items": {"type": "string", "pattern": "^[A-Z][a-z]+$"},
+                # DB
+                "items": {"type": "string", "minLength": 1},
 
+                # JF
                 # each item in the list must be unique
                 "uniqueItems": True
             }
         },
         
-        # Extra Properties - minimum of one expense group category required
-        "patternProperties": {
-
-            # Regex to match capitalize()
-            "^[A-Z][a-z]+$": {
-                "type": "object",
-                # minimum of one property
-                "minProperties": 1,
-
-                # Property names must be lowercase
-                "propertyNames": {"pattern": "^[a-z]+$"},
-
-                # Property prices must be greater than zero
-                "additionalProperties": {
-                    "type": "number", "exclusiveMinimum": 0
-                }
-            }
-        },
-        
-        # No additional properties allowed that do not match the regex formats
-        "additionalProperties": False
+        # DB
+        # Extra keys are categories. A category can be empty after an expense is deleted.
+        "additionalProperties": {
+            "type": "object",
+            "propertyNames": {"pattern": r"^\S+$"},
+            "additionalProperties": {"type": "number", "exclusiveMinimum": 0}
+        }
+    # JF
     }
 
     # ----------
@@ -294,10 +284,17 @@ def validate_json_file(self):
         # Uses the os file dialog to open a file, default directory is the current directory where file is run
         fileName = filedialog.askopenfilename(initialdir = os.getcwd(), title = "Select a JSON File", filetypes = (("JSON file","*.json*"), ("All Files", ".*")))
 
+        # DB
+        if not fileName:
+            return False, None, None
+
+        # JF
         # ----------
         # Opens the file in read mode
-        with open(fileName, "r") as f:
+        # DB
+        with open(fileName, "r", encoding="utf-8") as f:
 
+            # JF
             # ----------
             # Checks for duplicate keys in the json file
 
@@ -362,42 +359,56 @@ def validate_json_file(self):
 
             # ----------
             # Valid JSON is returned as python dictionary, variable: data
-            return True, data
+            # DB
+            return True, data, fileName
 
+    # JF
     # ----------
     # Error Message Window for no file selected
     except TypeError:
         errorMessage = ["No File was selected"]
         error_message_window(self, errorMessage)
-        return False, ""
+        # DB
+        return False, None, None
     
+    # JF
     # ----------
     # Error Message Window for a file not found
-    except FileNotFoundError:
-        errorMessage = [f"File: {fileName} cannot be found"]
+    # DB
+    except OSError as error:
+        errorMessage = [str(error)]
+        # JF
         error_message_window(self, errorMessage)
-        return False, ""
+        # DB
+        return False, None, None
     
+    # JF
     # ----------
     # Error Message Window for invalid json syntax
     except json.JSONDecodeError as e:
         errorMessage = [f"JSON Syntax error:\n{e.msg} (line {e.lineno}, column {e.colno})"]
         error_message_window(self, errorMessage)
-        return False, ""
+        # DB
+        return False, None, None
 
+    # JF
     # ----------
     # Error Message Window for invalid json schema
     except jsonschema.exceptions.ValidationError as e:
         errorMessage = [f"JSON Schema error:\n{e.message}"]
         error_message_window(self, errorMessage)
-        return False, ""
+        # DB
+        return False, None, None
     
+    # JF
     # ----------
     # Error Message Window for ValueError
     except ValueError as e:
         error_message_window(self, [f"{e}".replace("\n", "\n")])
-        return False, ""
+        # DB
+        return False, None, None
 
+# JF
 # --------------------
 
 def error_message_window(self, totalErrorMessages):
