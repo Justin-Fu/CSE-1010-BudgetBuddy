@@ -1,3 +1,4 @@
+# JF
 # ----------------------------------------
 
 # Justin Fu
@@ -22,7 +23,11 @@ import math, os
 # Import json
 import json, jsonschema
 from jsonschema import validate
+# DB
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
+# JF
 # ----------------------------------------
 
 # Example valid JSON string that this project accepts
@@ -118,14 +123,21 @@ class BudgetBuddyGUI(tk.Tk):
 
         # Sets global dictionary data to the json file entry input
         global data
-        isValidFile, data = functions_budget.validate_json_file(self.initialPage)
+        # DB
+        isValidFile, loadedData, fileName = functions_budget.validate_json_file(self.initialPage)
 
+        # JF
         if isValidFile == True:
+            # DB
+            data = loadedData
+            # JF
             # Removes current page
             self.initialPage.destroy()
 
             # Setup next page
-            self.nextPage = CalculateBudget(self)
+            # DB
+            self.nextPage = CalculateBudget(self, fileName)
+            # JF
             self.nextPage.pack()
     
     # --------------------
@@ -462,26 +474,46 @@ class GetInputExpenses(ttk.Frame):
 
 class CalculateBudget(ttk.Frame):
 
-    def __init__(self, parent):
+    # DB
+    def __init__(self, parent, fileName="output_file.json"):
+        # JF
         super().__init__(parent)
+        # DB
+        self.fileName = fileName
 
+        # JF
         # Initial Text
         tk.Label(self, text=f"\nHello {data['name']} this is the budgeting assistant!").pack(pady=5)
         tk.Label(self, text=f"\nTotal Income: ${data['income']:.2f}").pack(pady=5)
 
-        # Calls the calculate budget function to calculate the current budget
-        totalExpenses, balanceCalculated, balanceMessage = self.calculateBudget()
+        # DB
+        self.totalsLabel = tk.Label(self)
+        self.totalsLabel.pack(pady=5)
+        self.refreshTotals()
 
-        # Lists out the total expenses, balance, and balance message
-        tk.Label(self, text=f"Total Expenses: ${totalExpenses:.2f}").pack(pady=5)
-        tk.Label(self, text=f"Total Balance: ${balanceCalculated:.2f}").pack(pady=5)
-        tk.Label(self, text=f"{balanceMessage}").pack(pady=5)
+        # Expense editor
+        editor = ttk.LabelFrame(self, text="Edit Expenses", padding=12)
+        editor.pack(pady=10, fill="x")
+        ttk.Label(editor, text="Category").pack(anchor="w")
+        self.category = ttk.Combobox(editor, values=data["expenseCategoryList"], state="readonly")
+        self.category.pack(fill="x")
+        self.category.current(0)
+        self.category.bind("<<ComboboxSelected>>", self.refreshExpenses)
 
-        # Buttons to save as json file or txt file
-        tk.Label(self, text=f"\n").pack(pady=5)
-        tk.Button(self, text="Save as json file", command=self.write_to_file_json).pack(pady=20)
-        tk.Button(self, text="Save as txt file", command=self.write_to_file_txt).pack(pady=20)
+        self.expenseList = tk.Listbox(editor, height=5, exportselection=False)
+        self.expenseList.pack(fill="x", pady=5)
+        self.refreshExpenses()
 
+        ttk.Label(editor, text="Enter expense and amount (example: snack 5.00)").pack(anchor="w")
+        self.expenseEntry = ttk.Entry(editor)
+        self.expenseEntry.pack(fill="x")
+        ttk.Button(editor, text="Add Expense", command=self.addExpense).pack(side="left", pady=5)
+        ttk.Button(editor, text="Delete Selected", command=self.deleteExpense).pack(side="right", pady=5)
+
+        ttk.Button(self, text="Save Budget (JSON)", command=self.write_to_file_json).pack(pady=8)
+        ttk.Button(self, text="Save as TXT", command=self.write_to_file_txt).pack(pady=8)
+
+        # JF
         # Load Button - when user wants to load from an existing json file
         tk.Button(self, text="Import a new Json File (Overwrites existing data dictionary)", command=self.goLoadFile).pack(pady=20)
 
@@ -490,6 +522,42 @@ class CalculateBudget(ttk.Frame):
 
     # ----------
     
+    # DB
+    def refreshTotals(self):
+        expenses, balance, message = self.calculateBudget()
+        self.totalsLabel.config(text=f"Total Expenses: ${expenses:.2f}\nTotal Balance: ${balance:.2f}\n{message}")
+
+    def refreshExpenses(self, event=None):
+        self.expenseList.delete(0, tk.END)
+        for name, amount in data[self.category.get()].items():
+            self.expenseList.insert(tk.END, f"{name}  ${amount:.2f}")
+
+    def addExpense(self):
+        category = self.category.get()
+        text = self.expenseEntry.get().strip().lower()
+        valid, error, name, amount = functions_budget.validate_split_string(text, category, data)
+        if not valid:
+            messagebox.showerror("Invalid expense", error, parent=self)
+            return
+
+        data[category][name] = amount
+        self.expenseEntry.delete(0, tk.END)
+        self.refreshExpenses()
+        self.refreshTotals()
+
+    def deleteExpense(self):
+        selection = self.expenseList.curselection()
+        if not selection:
+            messagebox.showinfo("Select an expense", "Click the expense you want to delete.", parent=self)
+            return
+
+        expenses = data[self.category.get()]
+        name = list(expenses)[selection[0]]
+        del expenses[name]
+        self.refreshExpenses()
+        self.refreshTotals()
+
+    # JF
     def calculateBudget(self):
 
         # Adds total expenses
@@ -513,12 +581,25 @@ class CalculateBudget(ttk.Frame):
         
         """
 
-        # Creates and overwrites a new file: output_file.json
-        with open("output_file.json", "w") as outputFile:
-            
-            # Creats the json data
-            json.dump(data, outputFile, indent=4)
+        # DB
+        path = Path(self.fileName)
+        temporaryPath = None
+        try:
+            # Write the full budget before replacing the previous file.
+            with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as outputFile:
+                temporaryPath = Path(outputFile.name)
+                json.dump(data, outputFile, indent=4, allow_nan=False)
+            temporaryPath.replace(path)
+        except (OSError, ValueError) as error:
+            messagebox.showerror("Could not save budget", str(error), parent=self)
+            return
+        finally:
+            if temporaryPath is not None:
+                temporaryPath.unlink(missing_ok=True)
 
+        messagebox.showinfo("Budget saved", str(path.resolve()), parent=self)
+
+    # JF
     # ----------
 
     def write_to_file_txt(self):
@@ -553,15 +634,22 @@ class CalculateBudget(ttk.Frame):
 
         # Replaces data dictionay with the new file, sets it as a global variable
         global data
-        isValidFile, data = functions_budget.validate_json_file(self)
+        # DB
+        isValidFile, loadedData, fileName = functions_budget.validate_json_file(self)
 
+        # JF
         # Only moves on to the calculate budget page if the file is valid
         if isValidFile == True:
+            # DB
+            data = loadedData
+            # JF
             # Removes current page
             self.destroy()
 
             # Setup next page
-            self.nextPage = CalculateBudget(self.master)
+            # DB
+            self.nextPage = CalculateBudget(self.master, fileName)
+            # JF
             self.nextPage.pack()
 
     # --------------------
