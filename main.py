@@ -85,35 +85,6 @@ class BudgetBuddyGUI(tk.Tk):
         self.title("Budget Buddy GUI")
         self.geometry("1500x1200")
 
-        # Initial Frame
-        self.initialPage = ttk.Frame(self)
-
-        # Title
-        tk.Label(self.initialPage, text="Budget Buddy GUI Project").pack(pady=20)
-
-        # Title Authors
-        tk.Label(self.initialPage, text=creditNames).pack(pady=20)
-        
-        # Start Button - when user does not want to load from an existing json file
-        tk.Button(self.initialPage, text="Start New File", command=self.goNextPage).pack(pady=20)
-        
-        # Load Button - when user wants to load from an existing json file
-        tk.Button(self.initialPage, text="Import a Json File", command=self.goLoadFile).pack(pady=20)
-        
-        # Testing Purposes - Skip to a specific page when testing running file
-        # tk.Button(self.initialPage, text="Skip - Testing Purposes", command=self.testSkipPage).pack(pady=20)
-        
-        # Load Initial Page
-        self.initialPage.pack()
-    
-    # --------------------
-    
-    # Go to the next page
-    def goNextPage(self):
-
-        # Removes current page
-        self.initialPage.destroy()
-
         # Set empty global dictionary data
         global data
         data = {}
@@ -121,58 +92,6 @@ class BudgetBuddyGUI(tk.Tk):
         # Setup next page
         self.nextPage = InitialPage(self)
         self.nextPage.pack()
-
-    # --------------------
-
-    # Get and verify JSON File input
-    def goLoadFile(self):
-
-        # Sets global dictionary data to the json file entry input
-        global data
-        # DB
-        isValidFile, loadedData, fileName = functions_budget.validate_json_file(self.initialPage)
-
-        # JF
-        if isValidFile == True:
-            # DB
-            data = loadedData
-            # JF
-            # Removes current page
-            self.initialPage.destroy()
-
-            # Setup next page
-            # DB
-            self.nextPage = CalculateBudget(self, fileName)
-            # JF
-            self.nextPage.pack()
-    
-    # --------------------
-    
-    # Testing Purposes - Skip to a specific page when testing running file
-    def testSkipPage(self):
-
-        # Set test global dictionary data (used for testing purposes to save time)
-        global data, testData
-        testData = {
-            "name": "user name here",
-            "income": 12345.67,
-            "expenseCategoryNumber": 2,
-            "expenseCategoryList": ["Grocery", "Car"],
-            "Grocery": {"milk": 10.00, "apples": 15.45},
-            "Car": {"gas": 99.99, "tires": 49.37}
-        }
-        data = testData
-
-        
-        # Removes current page
-        self.initialPage.destroy()
-
-        # Setup next page - Change class entry here to skip to intended page
-        self.nextPage = CalculateBudget(self)
-        self.nextPage.pack()
-
-
-    # --------------------
 
 # ----------------------------------------
 
@@ -184,7 +103,8 @@ class InitialPage(tk.Frame):
         super().__init__(parent)
 
         # Label
-        tk.Label(self, text="\nThis is a budget processing system\n").pack(pady=10)
+        tk.Label(self, text="\nBudget Buddy GUI Project").pack(pady=20)
+        tk.Label(self, text="\nThis is a budget processing system\n").pack(pady=5)
         tk.Label(self, text=creditNames).pack(pady=5)
 
         # -----
@@ -211,8 +131,9 @@ class InitialPage(tk.Frame):
         # -----
         
         # Continue Button
-        tk.Label(self, text=f"\n").pack(pady=5)
-        tk.Button(self, text="Continue", command=self.goNextPage).pack(pady=40)
+        tk.Button(self, text="Start New File", command=self.goNextPage).pack(pady=40)
+
+        tk.Button(self, text="Import a Json File", command=self.goLoadFile).pack(pady=20)
 
     # --------------------
 
@@ -256,7 +177,31 @@ class InitialPage(tk.Frame):
 
             functions_budget.error_message_window(self, stringErrorMessages + errorMessages)
 
-        # ----------
+    # --------------------
+
+    # Get and verify JSON File input
+    def goLoadFile(self):
+
+        # Sets global dictionary data to the json file entry input
+        global data
+        # DB
+        isValidFile, loadedData, fileName = functions_budget.validate_json_file(self)
+
+        # JF
+        if isValidFile == True:
+            # DB
+            data = loadedData
+            # JF
+            # Removes current page
+            self.destroy()
+
+            # Setup next page
+            # DB
+            self.nextPage = CalculateBudget(self, fileName)
+            # JF
+            self.nextPage.pack()
+    
+    # --------------------
 
 # ----------------------------------------
 
@@ -290,9 +235,10 @@ class InitialBudget(ttk.Frame):
         
         tk.Label(self, text=f"\n").pack(pady=5)
         tk.Button(self, text="Continue - Go to Budget Page", command=lambda: self.goNextPage(skipPage=True)).pack(pady=10)
-        tk.Button(self, text="Continue - Add Expenses before Budget Page", command=lambda: self.goNextPage(skipPage=False)).pack(pady=10)
+        tk.Button(self, text="Continue - Add Expenses before going to Budget Page", command=lambda: self.goNextPage(skipPage=False)).pack(pady=10)
 
-        
+        # Go back to the Initial Page
+        tk.Button(self, text="Reset - Go Back to the Initial Page", command=lambda: self.goInitialPage()).pack(pady=10)
 
     # ----------
     
@@ -359,8 +305,15 @@ class InitialBudget(ttk.Frame):
 
             functions_budget.error_message_window(self, stringErrorMessages)
 
-        # ----------
+    # ----------
+    # Go Back to the Initial Page
 
+    def goInitialPage(self):
+        self.destroy()
+        self.nextPage = InitialPage(self.master)
+        self.nextPage.pack()
+
+# ----------------------------------------
 
 class GetInputExpenses(ttk.Frame):
     
@@ -549,10 +502,10 @@ class CalculateBudget(ttk.Frame):
 
         # JF
         # Load Button - when user wants to load from an existing json file
-        tk.Button(self, text="Import a new Json File (Overwrites existing data dictionary)", command=self.goLoadFile).pack(pady=20)
+        tk.Button(self, text="Reset - Import a new Json File", command=self.goLoadFile).pack(pady=20)
 
         # Start New Button - when user wants to clear and go through the process of adding completely new data
-        tk.Button(self, text="Start New (Overwrites existing data dictionary)", command=self.goStartOver).pack(pady=20)
+        tk.Button(self, text="Reset - Start New", command=self.goStartOver).pack(pady=20)
 
     # ----------
     
