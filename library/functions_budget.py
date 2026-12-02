@@ -440,7 +440,7 @@ def error_message_window(self, totalErrorMessages):
 
     error_window = Toplevel(self)
     error_window.title("Error Message")
-    error_window.geometry("1000x500")
+    error_window.geometry("1300x500")
 
     # ----------
     # Error Window Text
