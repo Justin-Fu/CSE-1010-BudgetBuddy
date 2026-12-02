@@ -262,7 +262,7 @@ def validate_json_file(self):
         # Required Properties (4)
         "required": ["name", "income", "expenseCategoryNumber", "expenseCategoryList"],
         "properties": {
-            "name": {"type": "string"},
+            "name": {"type": "string", "minLength": 1},
             "income": {"type": "number", "exclusiveMinimum": 0},
             "expenseCategoryNumber": {"type": "integer", "minimum": 1},
             
@@ -272,7 +272,7 @@ def validate_json_file(self):
                 "type": "array",
                 
                 # DB
-                "items": {"type": "string", "minLength": 1, "pattern": "^[A-Z][a-z]+$"},
+                "items": {"type": "string", "minLength": 1, "pattern": r"^(?!(?:name|income)$)(?:[A-Z]|[^A-Za-z\s])[^A-Z\s]*$"},
 
                 # JF
                 # each item in the list must be unique
@@ -282,13 +282,14 @@ def validate_json_file(self):
         
         # DB
         # Extra keys are categories. A category can be empty after an expense is deleted.
-        "additionalProperties": {
-            "^[A-Z][a-z]+$": {
+        "patternProperties": {
+            r"^(?!(?:name|income)$)(?:[A-Z]|[^A-Za-z\s])[^A-Z\s]*$": {
                 "type": "object",
-                "propertyNames": {"pattern": "^[a-z]+$"},
+                "propertyNames": {"pattern": r"^[^A-Z\s]+$"},
                 "additionalProperties": {"type": "number", "exclusiveMinimum": 0}
             }
-        }
+        },
+        "additionalProperties": False
     # JF
     }
 

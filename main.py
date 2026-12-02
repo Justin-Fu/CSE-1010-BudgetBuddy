@@ -646,6 +646,7 @@ class CalculateBudget(ttk.Frame):
             
             # Deletes the Data
             data["expenseCategoryList"].remove(name)
+            data["expenseCategoryNumber"] -= 1
             del data[name]
 
             # Reloads the data
