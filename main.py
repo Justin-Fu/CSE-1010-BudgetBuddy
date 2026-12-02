@@ -159,8 +159,9 @@ class InitialPage(tk.Frame):
 
             # ---------- 
             # Validated Input gets added to the dictionary entries
+            # float value is rounded to the 2nd decimal
             data["name"] = self.nameEntry.get().strip()
-            data["income"] = float(self.incomeEntry.get())
+            data["income"] = round(float(self.incomeEntry.get()), 2)
             data["expenseCategoryNumber"] = int(self.expenseCategoryNumber.get())
 
             # ---------- 
@@ -646,6 +647,7 @@ class CalculateBudget(ttk.Frame):
             
             # Deletes the Data
             data["expenseCategoryList"].remove(name)
+            data["expenseCategoryNumber"] -= 1
             del data[name]
 
             # Reloads the data
