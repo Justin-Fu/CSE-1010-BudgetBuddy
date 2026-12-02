@@ -197,7 +197,7 @@ class InitialPage(tk.Frame):
 
             # Setup next page
             # DB
-            self.nextPage = CalculateBudget(self, fileName)
+            self.nextPage = CalculateBudget(self.master, fileName)
             # JF
             self.nextPage.pack()
     
