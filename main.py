@@ -466,6 +466,12 @@ class CalculateBudget(ttk.Frame):
         # DB
         self.totalsLabel = tk.Label(self)
         self.totalsLabel.pack(pady=5)
+
+        # DB: Show how much of the income has been spent.
+        self.trackerLabel = ttk.Label(self)
+        self.trackerLabel.pack()
+        self.budgetBar = ttk.Progressbar(self, maximum=100, length=300, mode="determinate")
+        self.budgetBar.pack(pady=(2, 6))
         self.refreshTotals()
 
         # Expense editor
@@ -514,6 +520,17 @@ class CalculateBudget(ttk.Frame):
     def refreshTotals(self):
         expenses, balance, message = self.calculateBudget()
         self.totalsLabel.config(text=f"Total Expenses: ${expenses:.2f}\nTotal Balance: ${balance:.2f}\n{message}")
+
+        # DB: Recalculate the tracker whenever the budget totals change.
+        income = data["income"]
+        if income <= 0:
+            self.budgetBar["value"] = 0
+            self.trackerLabel.config(text="Budget tracker: income must be above zero")
+            return
+
+        percentSpent = expenses / income * 100
+        self.budgetBar["value"] = min(percentSpent, 100)
+        self.trackerLabel.config(text=f"Budget tracker: {percentSpent:.1f}% of income spent")
 
     def refreshExpenses(self, event=None):
         self.expenseList.delete(0, tk.END)
