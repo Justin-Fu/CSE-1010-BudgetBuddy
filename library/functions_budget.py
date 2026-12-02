@@ -183,8 +183,9 @@ def validate_split_string(userInput, expenseName, data):
         try:
             
             # Gets the user input type string variable and a float value for the user input expense variable
+            # float value is rounded to the 2nd decimal
             userInputType = str(userInput[0]).strip().lower()
-            userInputExpense = float(userInput[1])
+            userInputExpense = round(float(userInput[1]), 2)
 
             # Checks for duplicate entries
             if userInputType in data[expenseName]:
@@ -263,7 +264,7 @@ def validate_json_file(self):
         "required": ["name", "income", "expenseCategoryNumber", "expenseCategoryList"],
         "properties": {
             "name": {"type": "string", "minLength": 1},
-            "income": {"type": "number", "exclusiveMinimum": 0},
+            "income": {"type": "number", "exclusiveMinimum": 0, "multipleOf": 0.01},
             "expenseCategoryNumber": {"type": "integer", "minimum": 1},
             
             "expenseCategoryList": {
@@ -286,7 +287,7 @@ def validate_json_file(self):
             r"^(?!(?:name|income)$)(?:[A-Z]|[^A-Za-z\s])[^A-Z\s]*$": {
                 "type": "object",
                 "propertyNames": {"pattern": r"^[^A-Z\s]+$"},
-                "additionalProperties": {"type": "number", "exclusiveMinimum": 0}
+                "additionalProperties": {"type": "number", "exclusiveMinimum": 0, "multipleOf": 0.01}
             }
         },
         "additionalProperties": False
